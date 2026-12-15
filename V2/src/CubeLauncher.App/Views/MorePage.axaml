@@ -137,10 +137,7 @@
               <TextBlock Text="加入粉丝群" Classes="h2" VerticalAlignment="Center"/>
             </StackPanel>
             <TextBlock Text="{Binding About.GroupIntro}" TextWrapping="Wrap" Classes="sub"/>
-            <Border CornerRadius="12" ClipToBounds="True" HorizontalAlignment="Center" Width="190">
-              <Image Source="avares://CubeLauncher/Assets/group-qq.jpg" Stretch="Uniform"/>
-            </Border>
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
               <TextBlock Text="群号" Classes="faint" VerticalAlignment="Center" Margin="0,0,10,0"/>
               <SelectableTextBlock Grid.Column="1" Text="{Binding About.GroupNumber}" VerticalAlignment="Center"
                                    FontWeight="SemiBold"/>
@@ -161,10 +158,7 @@
               <TextBlock Text="赞助作者（自愿）" Classes="h2" VerticalAlignment="Center"/>
             </StackPanel>
             <TextBlock Text="{Binding About.ThanksText}" TextWrapping="Wrap" Classes="sub"/>
-            <Border CornerRadius="12" ClipToBounds="True" HorizontalAlignment="Center" Width="180">
-              <Image Source="avares://CubeLauncher/Assets/donate-wechat.jpg" Stretch="Uniform"/>
-            </Border>
-            <TextBlock Text="微信扫一扫 · 谢谢你 ❤" Classes="faint" HorizontalAlignment="Center"/>
+            <TextBlock Text="开源版本不含收款方式，也完全不影响使用。" Classes="faint" Margin="0,4,0,0"/>
           </StackPanel>
         </Border>
       </Grid>
