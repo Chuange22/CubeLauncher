@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CubeLauncher.App.Views"
+             x:Class="CubeLauncher.App.Views.PlayPage">
+
+  <UserControl.Styles>
+    <!-- 头像下面那排小图标按钮 -->
+    <Style Selector="Button.mini">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.mini:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+    </Style>
+    <Style Selector="Button.mini:disabled">
+      <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+    <Style Selector="Button.mini:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid HorizontalAlignment="Center" Width="360" Margin="0,24,0,28" RowDefinitions="Auto,*,Auto">
+
+    <!-- 正版 / 离线 -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+      <RadioButton Classes="seg" GroupName="PlayTab" IsChecked="{Binding IsPremiumTab}">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <PathIcon Data="{StaticResource IconCheck}" Width="14" Height="14"/>
+          <TextBlock Text="正版" FontWeight="SemiBold"/>
+        </StackPanel>
+      </RadioButton>
+      <RadioButton Classes="seg" GroupName="PlayTab" IsChecked="{Binding IsOfflineTab}">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <PathIcon Data="{StaticResource IconLink}" Width="14" Height="14"/>
+          <TextBlock Text="离线" FontWeight="SemiBold"/>
+        </StackPanel>
+      </RadioButton>
+    </StackPanel>
+
+    <!-- 中间：账号 -->
+    <Panel Grid.Row="1">
+
+      <!-- 有账号 -->
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12"
+                  IsVisible="{Binding HasAccount}">
+        <Panel Width="104" Height="104" HorizontalAlignment="Center">
+          <Border CornerRadius="14" ClipToBounds="True" IsVisible="{Binding HasSkin}">
+            <views:SkinHead Skin="{Binding SkinBitmap}"/>
+          </Border>
+          <Panel IsVisible="{Binding NoSkin}">
+            <Path Classes="hex" Fill="{Binding DisplayName, Converter={StaticResource NameBrushConverter}}"/>
+            <TextBlock Text="{Binding DisplayName, Converter={StaticResource StringInitialConverter}}"
+                       FontWeight="Bold" FontSize="40" Foreground="White"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Panel>
+        </Panel>
+
+        <TextBlock Text="{Binding DisplayName}" FontSize="19" FontWeight="SemiBold"
+                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
+
+        <Border Classes="framed" HorizontalAlignment="Center" Padding="8,5" CornerRadius="12">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Classes="mini" Command="{Binding EditSkinCommand}" ToolTip.Tip="皮肤">
+              <PathIcon Data="{StaticResource IconShirt}" Width="19" Height="19"/>
+            </Button>
+            <Button Classes="mini" Command="{Binding EditNameCommand}"
+                    ToolTip.Tip="修改昵称（只有离线账号能改，正版昵称请到 minecraft.net 修改）">
+              <PathIcon Data="{StaticResource IconEdit}" Width="18" Height="18"/>
+            </Button>
+            <Button Classes="mini" Command="{Binding SwitchAccountCommand}" ToolTip.Tip="切换 / 管理账号">
+              <PathIcon Data="{StaticResource IconSwap}" Width="19" Height="19"/>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding AccountHint}" Classes="faint" HorizontalAlignment="Center"
+                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="300"/>
+      </StackPanel>
+
+      <!-- 这个标签下还没有账号 -->
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Width="300"
+                  IsVisible="{Binding !HasAccount}">
+        <Panel Width="84" Height="90" HorizontalAlignment="Center">
+          <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+          <PathIcon Data="{StaticResource IconPerson}" Width="34" Height="34" Foreground="White"/>
+        </Panel>
+        <TextBlock Text="{Binding EmptyTitle}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsPremiumTab}">
+          <TextBlock Text="登录已购买 Minecraft Java 版的微软账号，可以进正版服务器、用自己的皮肤。"
+                     Classes="faint" TextWrapping="Wrap" TextAlignment="Center"/>
+          <Button Content="登录微软账号" Command="{Binding LoginMicrosoftCommand}" Classes="primary"
+                  HorizontalAlignment="Center" MinWidth="150" HorizontalContentAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsOfflineTab}">
+          <TextBlock Text="起个游戏昵称就能玩单人和局域网，不需要登录。" Classes="faint"
+                     TextWrapping="Wrap" TextAlignment="Center"/>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Text="{Binding OfflineName}" Watermark="3-16 位英文/数字/下划线">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding AddOfflineCommand}"/>
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="添加" Command="{Binding AddOfflineCommand}" Classes="primary"
+                    MinWidth="70" HorizontalContentAlignment="Center" Margin="8,0,0,0"/>
+          </Grid>
+          <TextBlock Text="{Binding OfflineError}" Classes="warn" TextWrapping="Wrap"
+                     IsVisible="{Binding OfflineError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        </StackPanel>
+      </StackPanel>
+    </Panel>
+
+    <!-- 底部：启动 -->
+    <StackPanel Grid.Row="2" Spacing="8">
+      <Button Command="{Binding LaunchHereCommand}" Classes="primary" HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" Padding="14,10">
+        <StackPanel Spacing="1">
+          <TextBlock Text="启动游戏" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+          <TextBlock Text="{Binding VersionText}" FontSize="11.5" Opacity="0.8" HorizontalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" MaxWidth="300"/>
+        </StackPanel>
+      </Button>
+      <Grid ColumnDefinitions="*,8,*">
+        <Button Content="版本选择" Command="{Binding PickInstanceCommand}" Classes="outline"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+        <Button Grid.Column="2" Content="版本设置" Command="{Binding InstanceSettingsCommand}" Classes="outline"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

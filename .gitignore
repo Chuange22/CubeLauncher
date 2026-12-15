@@ -1,0 +1,35 @@
+# 构建产物
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+*.user
+*.suo
+*.userprefs
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+
+# 日志与临时文件
+*.log
+*.tmp
+logs/
+temp/
+nohup.out
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地数据（绝对不要提交）
+*.db
+*.sqlite
+accounts.json
+settings.json
+dns.json

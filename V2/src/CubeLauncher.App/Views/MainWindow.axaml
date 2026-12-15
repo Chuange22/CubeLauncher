@@ -1,0 +1,546 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CubeLauncher.App.ViewModels"
+        xmlns:core="using:CubeLauncher.Core"
+        xmlns:views="using:CubeLauncher.App.Views"
+        x:Class="CubeLauncher.App.Views.MainWindow"
+        Title="小菜园启动器"
+        Icon="avares://CubeLauncher/Assets/app.ico"
+        Width="1180" Height="740" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Opacity="{Binding Settings.UiOpacity}">
+
+  <Window.DataTemplates>
+
+    <!-- 确认/提示 -->
+    <DataTemplate DataType="{x:Type vm:ConfirmDialogViewModel}">
+      <Border Classes="dialog" MinWidth="400" MaxWidth="540">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding Title}" Classes="title"/>
+          <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="取消" Command="{Binding CancelCommand}" IsVisible="{Binding ShowCancel}"
+                    Classes="outline" MinWidth="80"/>
+            <Button Content="确定" Command="{Binding OkCommand}" Classes="primary" MinWidth="80"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 单行输入 -->
+    <DataTemplate DataType="{x:Type vm:TextInputDialogViewModel}">
+      <Border Classes="dialog" MinWidth="400" MaxWidth="500">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding Title}" Classes="title"/>
+          <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" Classes="sub"/>
+          <TextBox Text="{Binding Text}"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="取消" Command="{Binding CancelCommand}" Classes="outline" MinWidth="80"/>
+            <Button Content="确定" Command="{Binding OkCommand}" Classes="primary" MinWidth="80"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 长文本（崩溃尾部、帮助等） -->
+    <DataTemplate DataType="{x:Type vm:ScrollTextDialogViewModel}">
+      <Border Classes="dialog" MinWidth="520" MaxWidth="760" MaxHeight="540">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="{Binding Title}" Classes="title"/>
+          <ScrollViewer Grid.Row="1" Margin="0,12,0,14">
+            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontFamily="Consolas, Menlo, monospace"
+                                 FontSize="12.5"/>
+          </ScrollViewer>
+          <Button Grid.Row="2" Content="关闭" Command="{Binding OkCommand}"
+                  HorizontalAlignment="Right" Classes="primary" MinWidth="80"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 实例版本独立设置 -->
+    <DataTemplate DataType="{x:Type vm:InstanceOverridesDialogViewModel}">
+      <Border Classes="dialog" MinWidth="460" MaxWidth="560">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding Title}" Classes="title"/>
+          <TextBlock Text="留空即跟随全局设置。" Classes="sub" TextWrapping="Wrap"/>
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <Grid.Styles>
+              <Style Selector="Grid > :nth-child(n+3)" x:SetterTargetType="Control">
+                <Setter Property="Margin" Value="0,10,0,0"/>
+              </Style>
+            </Grid.Styles>
+            <TextBlock Text="Java 路径" Classes="label"/>
+            <TextBox Grid.Column="1" Text="{Binding JavaPath}" Watermark="空 = 跟随全局/自动搜索"/>
+            <TextBlock Grid.Row="1" Text="内存" Classes="label"/>
+            <ComboBox Grid.Row="1" Grid.Column="1" SelectedIndex="{Binding MemoryMode}" HorizontalAlignment="Stretch">
+              <ComboBoxItem>跟随全局</ComboBoxItem>
+              <ComboBoxItem>自动分配</ComboBoxItem>
+              <ComboBoxItem>自定义</ComboBoxItem>
+            </ComboBox>
+            <TextBlock Grid.Row="2" Text="内存大小" Classes="label" IsVisible="{Binding IsCustomMemory}"/>
+            <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding MemoryMb}"
+                           Minimum="512" Maximum="32768" Increment="256" FormatString="0 MB"
+                           IsVisible="{Binding IsCustomMemory}"/>
+            <TextBlock Grid.Row="3" Text="窗口标题" Classes="label"/>
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding GameWindowTitle}" Watermark="空 = 跟随全局"/>
+            <TextBlock Grid.Row="4" Text="版本隔离" Classes="label"/>
+            <ComboBox Grid.Row="4" Grid.Column="1" SelectedIndex="{Binding IsolationIndex}" HorizontalAlignment="Stretch">
+              <ComboBoxItem>跟随全局</ComboBoxItem>
+              <ComboBoxItem>隔离全部</ComboBoxItem>
+              <ComboBoxItem>仅隔离存档</ComboBoxItem>
+              <ComboBoxItem>共享（不隔离）</ComboBoxItem>
+            </ComboBox>
+          </Grid>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="取消" Command="{Binding CancelCommand}" Classes="outline" MinWidth="80"/>
+            <Button Content="保存" Command="{Binding SaveCommand}" Classes="primary" MinWidth="80"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 选择游戏版本 -->
+    <DataTemplate DataType="{x:Type vm:AboutDialogViewModel}">
+      <Border Classes="dialog" MinWidth="460" MaxWidth="540" MaxHeight="660">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="关于" Classes="title"/>
+          <ScrollViewer Grid.Row="1" Margin="0,12,0,12">
+            <StackPanel Spacing="14">
+              <TextBlock Text="{Binding Version}" FontWeight="SemiBold"/>
+
+              <Border Classes="card" Padding="14,12">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="作者" Classes="faint"/>
+                  <TextBlock Text="{Binding AuthorName}" FontSize="20" FontWeight="Bold"/>
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Text="QQ" Classes="faint" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <SelectableTextBlock Grid.Column="1" Text="{Binding AuthorQq}" VerticalAlignment="Center"
+                                         FontWeight="SemiBold"/>
+                    <Button Grid.Column="2" Content="复制" Command="{Binding CopyQqCommand}" Classes="outline"
+                            Padding="12,4"/>
+                  </Grid>
+                  <TextBlock Text="{Binding AntiPiracyText}" Classes="faint" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Padding="14,12">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="这是什么" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding IntroText}" TextWrapping="Wrap"/>
+                  <TextBlock Text="主要功能" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                  <TextBlock Text="{Binding FeaturesText}" TextWrapping="Wrap"/>
+                  <TextBlock Text="赞助作者和粉丝群在「更多」页里，不赞助也完全不影响使用。" Classes="faint"
+                             TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="{Binding DisclaimerText}" Classes="faint" TextWrapping="Wrap"/>
+            </StackPanel>
+          </ScrollViewer>
+          <Button Grid.Row="2" Content="确定" Command="{Binding CloseCommand}" Classes="primary"
+                  HorizontalAlignment="Right" MinWidth="80" HorizontalContentAlignment="Center"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:InstancePickerDialogViewModel}">
+      <Border Classes="dialog" MinWidth="440" MaxWidth="520" MaxHeight="520">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="选择游戏版本" Classes="title"/>
+          <ScrollViewer Grid.Row="1" IsVisible="{Binding HasItems}" Margin="0,12">
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:InstancePickItem}">
+                  <Button Classes="cardbtn" Margin="0,0,0,8"
+                          Command="{Binding $parent[ItemsControl].DataContext.ChooseCommand}"
+                          CommandParameter="{Binding}">
+                    <Border Classes="card" Padding="14,10">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                          <TextBlock Text="{Binding Instance.Name}" FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Subtitle}" Classes="faint"/>
+                        </StackPanel>
+                        <PathIcon Grid.Column="1" Data="{StaticResource IconCheck}" Width="16" Height="16"
+                                  Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding IsCurrent}"/>
+                      </Grid>
+                    </Border>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <StackPanel Grid.Row="1" Spacing="10" IsVisible="{Binding IsEmpty}" Margin="0,8">
+            <TextBlock Text="还没有可以玩的游戏版本。" TextWrapping="Wrap"/>
+            <Button Content="去下载整合包" Command="{Binding GoDownloadCommand}" Classes="primary"
+                    HorizontalAlignment="Left"/>
+          </StackPanel>
+          <Button Grid.Row="2" Content="关闭" Command="{Binding CloseCommand}" Classes="outline"
+                  HorizontalAlignment="Right" MinWidth="80"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <!-- 皮肤 -->
+    <DataTemplate DataType="{x:Type vm:SkinDialogViewModel}">
+      <Border Classes="dialog" MinWidth="460" MaxWidth="540">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{Binding Title}" Classes="title"/>
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <Border Width="96" Height="96" CornerRadius="14" ClipToBounds="True" Background="{DynamicResource InputBrush}">
+              <Panel>
+                <views:SkinHead Skin="{Binding PreviewBitmap}"/>
+                <TextBlock Text="还没有皮肤" Classes="faint" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding PreviewBitmap, Converter={x:Static ObjectConverters.IsNull}}"/>
+              </Panel>
+            </Border>
+            <StackPanel Spacing="8" VerticalAlignment="Center">
+              <Button Content="选择皮肤图片…" Command="{Binding ChooseFileCommand}" Classes="outline"
+                      IsEnabled="{Binding NotBusy}" HorizontalAlignment="Left"/>
+              <TextBlock Text="{Binding FileName}" Classes="faint" TextTrimming="CharacterEllipsis" MaxWidth="280"
+                         IsVisible="{Binding HasPending}"/>
+              <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasPending}">
+                <TextBlock Text="手臂" VerticalAlignment="Center" Classes="label"/>
+                <ComboBox SelectedIndex="{Binding ModelIndex}" MinWidth="170">
+                  <ComboBoxItem>经典（Steve，粗手臂）</ComboBoxItem>
+                  <ComboBoxItem>纤细（Alex，细手臂）</ComboBoxItem>
+                </ComboBox>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding NoteText}" Classes="faint" TextWrapping="Wrap"/>
+          <TextBlock Text="皮肤必须是 64×64 或 64×32 的 PNG。" Classes="faint"/>
+          <TextBlock Text="{Binding Error}" Classes="warn" TextWrapping="Wrap"
+                     IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+          <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsBusy}"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="删除这个皮肤" Command="{Binding ResetCommand}" Classes="outline"
+                    IsVisible="{Binding CanReset}"/>
+            <Button Content="取消" Command="{Binding CloseCommand}" Classes="outline" MinWidth="80"
+                    IsEnabled="{Binding NotBusy}"/>
+            <Button Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" Classes="primary" MinWidth="80"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 一键性能优化 -->
+    <DataTemplate DataType="{x:Type vm:OptimizeDialogViewModel}">
+      <Border Classes="dialog" MinWidth="520" MaxWidth="600">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Panel Width="40" Height="44">
+              <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+              <PathIcon Data="{StaticResource IconBolt}" Width="18" Height="18" Foreground="White"/>
+            </Panel>
+            <TextBlock Text="{Binding Title}" Classes="title" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock Text="{Binding HardwareText}" Classes="sub" TextWrapping="Wrap"/>
+          <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsLoading}"/>
+
+          <StackPanel Spacing="10" IsVisible="{Binding IsPlanning}">
+            <Border Classes="card" Padding="14,12">
+              <CheckBox IsChecked="{Binding DoSettings}">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="内存与启动参数" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding SettingsText}" Classes="sub" TextWrapping="Wrap" MaxWidth="460"/>
+                </StackPanel>
+              </CheckBox>
+            </Border>
+            <Border Classes="card" Padding="14,12">
+              <CheckBox IsChecked="{Binding DoGraphics}">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="画面设置" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding GraphicsText}" Classes="sub" TextWrapping="Wrap" MaxWidth="460"/>
+                </StackPanel>
+              </CheckBox>
+            </Border>
+            <Border Classes="card" Padding="14,12">
+              <CheckBox IsChecked="{Binding DoMods}" IsEnabled="{Binding CanMods}">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="性能 Mod" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding ModsText}" Classes="sub" TextWrapping="Wrap" MaxWidth="460"/>
+                </StackPanel>
+              </CheckBox>
+            </Border>
+          </StackPanel>
+
+          <Border Classes="card" Padding="14,12" IsVisible="{Binding IsDone}">
+            <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" LineHeight="22"/>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+            <Button Content="撤销优化" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}"
+                    Classes="outline" MinWidth="90"/>
+            <Button Content="关闭" Command="{Binding CloseCommand}" Classes="outline" MinWidth="80"/>
+            <Button Content="一键优化" Command="{Binding ApplyCommand}" Classes="primary" MinWidth="110"
+                    IsVisible="{Binding IsPlanning}" IsEnabled="{Binding !NothingSelected}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 微软设备码登录 -->
+    <DataTemplate DataType="{x:Type vm:DeviceCodeDialogViewModel}">
+      <Border Classes="dialog" MinWidth="460" MaxWidth="540">
+        <StackPanel Spacing="14">
+          <TextBlock Text="添加微软账号" Classes="title"/>
+          <TextBlock Text="在浏览器打开下面的地址并输入代码完成登录（需要已购买 Minecraft Java 版的微软账号）。"
+                     TextWrapping="Wrap" Classes="sub"/>
+          <Border Padding="14" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}">
+            <Grid ColumnDefinitions="*,Auto">
+              <SelectableTextBlock Text="{Binding UserCode}" FontSize="28" FontWeight="Bold"
+                                   FontFamily="Consolas, Menlo, monospace" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource AccentBrush}"/>
+              <Button Grid.Column="1" Content="复制" Margin="12,0,0,0" VerticalAlignment="Center"
+                      Classes="outline"
+                      Command="{Binding CopyCodeCommand}" CommandParameter="{Binding $parent[Window]}"/>
+            </Grid>
+          </Border>
+          <TextBlock Text="{Binding VerificationUri}" Classes="sub" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="打开浏览器" Command="{Binding OpenBrowserCommand}" Classes="primary"/>
+            <ProgressBar Width="60" Height="4" IsIndeterminate="True" IsVisible="{Binding IsBusy}"/>
+          </StackPanel>
+          <TextBlock Text="{Binding Status}" TextWrapping="Wrap"
+                     Foreground="{Binding IsError, Converter={StaticResource ErrorBrushConverter}}"/>
+          <Button Content="取消" Command="{Binding CancelCommand}" HorizontalAlignment="Right"
+                  Classes="outline" MinWidth="80"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- 账号管理 -->
+    <DataTemplate DataType="{x:Type vm:AccountDialogViewModel}">
+      <Border Classes="dialog" MinWidth="500" MaxWidth="560">
+        <StackPanel Spacing="14">
+          <TextBlock Text="我的账号" Classes="title"/>
+
+          <TextBlock Text="还没有账号。选一种方式添加就能开始玩了。" Classes="sub"
+                     IsVisible="{Binding Main.Accounts.Count, Converter={StaticResource CountToBoolConverter}, ConverterParameter=invert}"/>
+          <ListBox ItemsSource="{Binding Main.Accounts}" SelectedItem="{Binding Main.SelectedAccount}"
+                   MaxHeight="220" Background="Transparent" Padding="0">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="CornerRadius" Value="12"/>
+              </Style>
+              <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type core:MinecraftAccount}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Panel Width="40" Height="44">
+                    <Path Classes="hex" Fill="{Binding Username, Converter={StaticResource NameBrushConverter}}"/>
+                    <TextBlock Text="{Binding Username, Converter={StaticResource StringInitialConverter}}"
+                               FontWeight="Bold" FontSize="17" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Panel>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="3">
+                    <TextBlock Text="{Binding Username}" FontWeight="SemiBold" FontSize="14"/>
+                    <StackPanel Orientation="Horizontal">
+                      <Border Classes="tag accent" IsVisible="{Binding OwnershipVerified}">
+                        <TextBlock Text="正版"/>
+                      </Border>
+                      <Border Classes="tag" IsVisible="{Binding IsOffline}">
+                        <TextBlock Text="离线账号"/>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="ghost danger" Padding="8" ToolTip.Tip="移除此账号"
+                          Command="{Binding $parent[ListBox].DataContext.RemoveCommand}"
+                          CommandParameter="{Binding}">
+                    <PathIcon Data="{StaticResource IconDelete}" Width="15" Height="15"/>
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Border Height="1.5" Background="{DynamicResource CardBorderBrush}"/>
+
+          <!-- 方式一：正版 -->
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="微软正版登录" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding MicrosoftHint}" Classes="faint" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="登录" Command="{Binding AddMicrosoftCommand}" Classes="primary"
+                    MinWidth="90" HorizontalContentAlignment="Center" Margin="12,0,0,0"
+                    IsVisible="{Binding !HasMicrosoftAccount}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0"
+                        VerticalAlignment="Center" IsVisible="{Binding HasMicrosoftAccount}">
+              <Border Classes="tag accent" Padding="12,7" CornerRadius="9">
+                <TextBlock Text="已登录" FontWeight="SemiBold"/>
+              </Border>
+              <Button Content="添加账号" Command="{Binding AddMicrosoftCommand}" Classes="outline"
+                      MinWidth="90" HorizontalContentAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- 方式二：离线 -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="离线账号" FontWeight="SemiBold"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding OfflineName}" Watermark="起一个游戏昵称（3-16 位英文/数字/下划线）">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding AddOfflineCommand}"/>
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Button Grid.Column="1" Content="添加" Command="{Binding AddOfflineCommand}" Classes="outline"
+                      MinWidth="90" HorizontalContentAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+            <TextBlock Text="{Binding ErrorText}" Classes="warn" TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <TextBlock Text="不需要登录，能玩单人、局域网联机和离线模式的服务器；进不了正版服务器，也没有皮肤。"
+                       Classes="faint" TextWrapping="Wrap"/>
+          </StackPanel>
+
+          <Button Content="完成" Command="{Binding CloseCommand}" Classes="outline" MinWidth="90"
+                  HorizontalAlignment="Right" HorizontalContentAlignment="Center"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <!-- 深色外框：左侧导航栏 + 嵌在里面的浅色“内窗”，布局就是应用图标的放大版 -->
+    <Grid ColumnDefinitions="88,*">
+
+      <Grid RowDefinitions="Auto,*,Auto" Margin="0,38,0,16">
+        <StackPanel x:Name="RailTop" Margin="0,0,0,18">
+          <Image Source="avares://CubeLauncher/Assets/logo-small.png" Width="52" Height="52"
+                 HorizontalAlignment="Center" IsHitTestVisible="False"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="6">
+          <RadioButton Classes="rail" GroupName="Rail" Tag="主页" IsChecked="{Binding NavHome}"
+                       IsVisible="{Binding ShowHome}">
+            <PathIcon Data="{StaticResource IconHome}" Width="21" Height="21"/>
+          </RadioButton>
+          <RadioButton Classes="rail" GroupName="Rail" Tag="启动" IsChecked="{Binding NavPlay}"
+                       IsVisible="{Binding ShowPlay}">
+            <PathIcon Data="{StaticResource IconPlay}" Width="21" Height="21"/>
+          </RadioButton>
+          <RadioButton Classes="rail" GroupName="Rail" Tag="下载" IsChecked="{Binding NavDiscover}"
+                       IsVisible="{Binding ShowDiscover}">
+            <PathIcon Data="{StaticResource IconCompass}" Width="21" Height="21"/>
+          </RadioButton>
+          <RadioButton Classes="rail" GroupName="Rail" Tag="联机" IsChecked="{Binding NavMultiplayer}"
+                       IsVisible="{Binding ShowMultiplayer}">
+            <PathIcon Data="{StaticResource IconPeople}" Width="21" Height="21"/>
+          </RadioButton>
+          <RadioButton Classes="rail" GroupName="Rail" Tag="我的游戏" IsChecked="{Binding NavLibrary}"
+                       IsVisible="{Binding ShowLibrary}">
+            <PathIcon Data="{StaticResource IconGrid}" Width="21" Height="21"/>
+          </RadioButton>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="6">
+          <RadioButton Classes="rail" GroupName="Rail" Tag="设置" IsChecked="{Binding NavSettings}"
+                       IsVisible="{Binding ShowSettings}">
+            <PathIcon Data="{StaticResource IconSettings}" Width="21" Height="21"/>
+          </RadioButton>
+          <RadioButton Classes="rail" GroupName="Rail" Tag="更多" IsChecked="{Binding NavMore}"
+                       IsVisible="{Binding ShowMore}">
+            <PathIcon Data="{StaticResource IconMore}" Width="21" Height="21"/>
+          </RadioButton>
+
+          <!-- 账号：点开管理对话框 -->
+          <Button Command="{Binding OpenAccountsCommand}" Classes="bare" HorizontalAlignment="Center"
+                  Margin="0,8,0,0" ToolTip.Tip="账号">
+            <Panel Width="46" Height="50">
+              <!-- 自定义头像：六边形裁切 -->
+              <Path Classes="hex" IsVisible="{Binding HasCustomAvatar}">
+                <Path.Fill>
+                  <ImageBrush Source="{Binding CustomAvatar}" Stretch="UniformToFill"/>
+                </Path.Fill>
+              </Path>
+              <Panel IsVisible="{Binding !HasCustomAvatar}">
+              <Panel IsVisible="{Binding SelectedAccount, Converter={x:Static ObjectConverters.IsNull}}">
+                <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                <PathIcon Data="{StaticResource IconPerson}" Width="22" Height="22" Foreground="White"/>
+              </Panel>
+              <ContentControl Content="{Binding SelectedAccount}">
+                <ContentControl.ContentTemplate>
+                  <DataTemplate DataType="{x:Type core:MinecraftAccount}">
+                    <Panel Width="46" Height="50">
+                      <Path Classes="hex" Fill="{Binding Username, Converter={StaticResource NameBrushConverter}}"/>
+                      <TextBlock Text="{Binding Username, Converter={StaticResource StringInitialConverter}}"
+                                 FontWeight="Bold" FontSize="19" Foreground="White"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Panel>
+                  </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+              </Panel>
+            </Panel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- 内窗 -->
+      <Border Grid.Column="1" Margin="0,38,14,14" CornerRadius="26" ClipToBounds="True"
+              Background="{DynamicResource AppBgBrush}" BorderBrush="#33000000" BorderThickness="1.5">
+        <Grid>
+          <TransitioningContentControl Content="{Binding CurrentPage}">
+            <TransitioningContentControl.PageTransition>
+              <PageSlide Duration="0:0:0.2" Orientation="Horizontal"/>
+            </TransitioningContentControl.PageTransition>
+          </TransitioningContentControl>
+
+          <!-- 启动状态条 -->
+          <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20"
+                  CornerRadius="22" Padding="18,10" BorderBrush="{DynamicResource RimBrush}"
+                  IsVisible="{Binding Launch.IsStarting}">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <ProgressBar IsIndeterminate="True" Width="46" Height="5" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Launch.StatusText}" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- 顶部拖动条（系统窗口按钮画在它的右侧） -->
+    <Border x:Name="Header" Height="34" VerticalAlignment="Top" Background="Transparent"/>
+
+    <!-- 对话框层 -->
+    <Grid IsVisible="{Binding Dialog.IsOpen}">
+      <Rectangle Fill="{DynamicResource OverlayBrush}"/>
+      <ContentControl Content="{Binding Dialog.Current}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Grid>
+
+    <!-- 全局任务层：下载/安装进度，唯一入口可取消 -->
+    <Grid IsVisible="{Binding Busy.ShowOverlay}">
+      <Rectangle Fill="{DynamicResource OverlayBrush}"/>
+      <Border Classes="dialog" MinWidth="480" MaxWidth="580"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid>
+          <StackPanel Spacing="12">
+            <TextBlock Text="{Binding Busy.Title}" Classes="title" TextTrimming="CharacterEllipsis"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Busy.Stage}" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AccentBrush}"/>
+              <TextBlock Grid.Column="1" Classes="sub" Text="{Binding Busy.Percent, StringFormat={}{0}%}"/>
+            </Grid>
+            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Busy.Percent}" Height="9"/>
+            <TextBlock Text="{Binding Busy.Detail}" TextWrapping="Wrap" Classes="sub"
+                       MaxHeight="64" TextTrimming="CharacterEllipsis"/>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+              <Button Content="隐藏" Command="{Binding Busy.HideCommand}" Classes="outline" MinWidth="80"
+                      ToolTip.Tip="收起这个窗口，下载继续在后台进行；进度会显示在「下载」页顶部"/>
+              <Button Content="取消" Command="{Binding Busy.CancelCommand}" Classes="outline" MinWidth="80"/>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Panel>
+</Window>

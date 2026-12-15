@@ -1,0 +1,61 @@
+小菜园启动器（CubeLauncher）
+Copyright 2026 小菜园启动器贡献者
+
+本产品包含由第三方开发的组件。下列组件随本产品一同分发，
+各自的版权与许可条款如下：
+
+--------------------------------------------------------------------------------
+Avalonia UI
+https://github.com/AvaloniaUI/Avalonia
+Copyright (c) AvaloniaUI OÜ
+Licensed under the MIT License.
+
+Avalonia.Desktop、Avalonia.Themes.Fluent、Avalonia.Fonts.Inter
+同属 Avalonia 项目，均以 MIT License 分发。
+
+其中 Avalonia.Fonts.Inter 内嵌的 Inter 字体由 Rasmus Andersson 开发，
+以 SIL Open Font License 1.1 分发：
+https://github.com/rsms/inter/blob/master/LICENSE.txt
+
+--------------------------------------------------------------------------------
+.NET Runtime / SDK
+https://github.com/dotnet/runtime
+Copyright (c) .NET Foundation and Contributors
+Licensed under the MIT License.
+
+--------------------------------------------------------------------------------
+CommunityToolkit.Mvvm
+https://github.com/CommunityToolkit/dotnet
+Copyright (c) .NET Foundation and Contributors
+Licensed under the MIT License.
+
+--------------------------------------------------------------------------------
+Material Design Icons（界面矢量图标）
+https://github.com/google/material-design-icons
+Copyright (c) Google LLC
+Licensed under the Apache License, Version 2.0.
+
+--------------------------------------------------------------------------------
+Terracotta 陶瓦联机（一键联机功能）
+https://github.com/burningtnt/Terracotta
+Copyright (c) burningtnt 及贡献者
+Licensed under the GNU Affero General Public License v3.0.
+
+说明：本启动器**不打包、不修改** Terracotta。用户首次使用一键联机时，
+由本程序从 Terracotta 官方发行地址下载未经修改的官方发行包，
+并以独立进程方式启动，两者之间只通过本地进程间接口通信。
+因此 Terracotta 不构成本作品的一部分，其 AGPL-3.0 条款不适用于本仓库的代码。
+Terracotta 的完整源码请见上述地址。
+
+--------------------------------------------------------------------------------
+xunit（仅用于测试）
+https://github.com/xunit/xunit
+Licensed under the Apache License, Version 2.0.
+
+--------------------------------------------------------------------------------
+
+上述所有项目均不对本启动器背书（do not endorse this product）。
+
+本作品另有一项限制：Apache License 2.0 第 6 条不授予任何商标权。
+"小菜园启动器"、"CubeLauncher" 这一名称与项目 Logo 不在本仓库的
+开源许可范围之内，fork 或二次分发时请更换名称与 Logo。

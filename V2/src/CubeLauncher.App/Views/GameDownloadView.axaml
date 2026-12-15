@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:CubeLauncher.Core"
+             x:Class="CubeLauncher.App.Views.GameDownloadView">
+
+  <Grid ColumnDefinitions="*,16,340">
+
+    <!-- ===== 版本清单 ===== -->
+    <Grid RowDefinitions="Auto,*">
+      <Border Classes="card" Padding="14,12" Margin="0,0,0,12">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+          <TextBox Text="{Binding VersionFilter}" Watermark="筛选版本号，如 1.21"/>
+          <CheckBox Grid.Column="1" Content="正式版" IsChecked="{Binding ShowRelease}" Margin="16,0,0,0"/>
+          <CheckBox Grid.Column="2" Content="快照/远古" IsChecked="{Binding ShowSnapshot}" Margin="8,0,0,0"/>
+          <Button Grid.Column="3" Command="{Binding LoadManifestCommand}" Classes="ghost" Margin="8,0,0,0"
+                  ToolTip.Tip="刷新版本清单">
+            <PathIcon Data="{StaticResource IconRefresh}" Width="15" Height="15"/>
+          </Button>
+        </Grid>
+      </Border>
+
+      <Border Grid.Row="1" Classes="card" Padding="6">
+        <Panel>
+          <ListBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}"
+                   Background="Transparent">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="14,10"/>
+                <Setter Property="CornerRadius" Value="7"/>
+              </Style>
+              <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type core:ManifestVersion}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}">
+                    <PathIcon Data="{StaticResource IconCube}" Width="18" Height="18"
+                              Foreground="{DynamicResource AccentBrush}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{Binding Id}" FontWeight="SemiBold" FontSize="14"/>
+                    <TextBlock Text="{Binding ReleaseTime, Converter={StaticResource IsoDateConverter}}"
+                               Classes="faint"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Classes="tag" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Type, Converter={StaticResource ManifestTypeConverter}}"/>
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ProgressBar IsIndeterminate="True" Height="4" VerticalAlignment="Top" Margin="6,2"
+                       IsVisible="{Binding IsLoading}"/>
+        </Panel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 安装面板 ===== -->
+    <Border Grid.Column="2" Classes="card" Padding="20,18" VerticalAlignment="Top">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="2">
+          <TextBlock Text="安装版本" Classes="faint"/>
+          <TextBlock Text="{Binding SelectedVersion.Id, FallbackValue=请从左侧选择游戏版本}"
+                     FontSize="22" FontWeight="Bold" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="实例名称" Classes="h2"/>
+          <TextBox Text="{Binding InstanceName}" Watermark="自动按版本命名"/>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="加载器" Classes="h2"/>
+          <ListBox ItemsSource="{Binding Loaders}" SelectedItem="{Binding SelectedLoader}"
+                   Background="Transparent" Padding="0">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel/>
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="13,6"/>
+                <Setter Property="Margin" Value="0,0,6,6"/>
+                <Setter Property="CornerRadius" Value="15"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+              </Style>
+              <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+              </Style>
+            </ListBox.Styles>
+          </ListBox>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding UsesLoaderVersionList}">
+          <TextBlock Text="加载器版本" Classes="h2"/>
+          <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding LoaderLoading}"/>
+          <ComboBox ItemsSource="{Binding LoaderVersions}" SelectedItem="{Binding SelectedLoaderVersion}"
+                    HorizontalAlignment="Stretch" IsVisible="{Binding ShowLoaderPicker}"/>
+          <TextBlock Text="{Binding LoaderStatus}" Classes="sub" TextWrapping="Wrap"
+                     IsVisible="{Binding HasLoaderStatus}"/>
+        </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding UsesLoaderVersionText}">
+          <TextBlock Text="加载器版本" Classes="h2"/>
+          <TextBox Text="{Binding LoaderVersionText}" Watermark="{Binding LoaderVersionHint}"/>
+          <TextBlock Text="{Binding LoaderVersionHint}" Classes="faint"/>
+          <TextBlock Text="Forge 会自动填入官方推荐版本；NeoForge 请填版本号。需要的 Java 会自动下载。"
+                     Classes="faint" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <Button Command="{Binding InstallCommand}" Classes="primary" Padding="0,12"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconDownload}" Width="15" Height="15"/>
+            <TextBlock Text="一键安装" FontSize="15"/>
+          </StackPanel>
+        </Button>
+        <TextBlock Text="{Binding StatusText}" Classes="sub" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

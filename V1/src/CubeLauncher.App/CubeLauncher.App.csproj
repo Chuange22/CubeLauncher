@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>CubeLauncher.App</RootNamespace>
+    <AssemblyName>CubeLauncher</AssemblyName>
+    <Product>小菜园启动器</Product>
+    <AssemblyTitle>小菜园启动器</AssemblyTitle>
+    <Description>小菜园启动器</Description>
+    <Company>小菜园</Company>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CubeLauncher.Core\CubeLauncher.Core.csproj" />
+    <ProjectReference Include="..\CubeLauncher.Platform\CubeLauncher.Platform.csproj" />
+  </ItemGroup>
+
+</Project>

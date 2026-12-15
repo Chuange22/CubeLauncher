@@ -1,0 +1,425 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CubeLauncher.App.Views"
+             x:Class="CubeLauncher.App.Views.SettingsPage">
+
+  <UserControl.Styles>
+    <Style Selector="Grid.row">
+      <Setter Property="Margin" Value="0,7"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="196,*">
+    <!-- 子导航 -->
+    <Border Classes="panel">
+      <StackPanel Margin="0,18,0,0" Spacing="2">
+        <Button Classes="side" Command="{Binding SelectSectionCommand}" CommandParameter="0"
+                Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconPlay}" Width="16" Height="16"/>
+            <TextBlock Text="启动" FontWeight="SemiBold"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="side" Command="{Binding SelectSectionCommand}" CommandParameter="1"
+                Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconSun}" Width="16" Height="16"/>
+            <TextBlock Text="个性化" FontWeight="SemiBold"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="side" Command="{Binding SelectSectionCommand}" CommandParameter="2"
+                Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16"/>
+            <TextBlock Text="其他" FontWeight="SemiBold"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="side" Command="{Binding SelectSectionCommand}" CommandParameter="3"
+                Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconLog}" Width="16" Height="16"/>
+            <TextBlock Text="日志" FontWeight="SemiBold"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <!-- 内容 -->
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Margin="26,22,26,26" MaxWidth="780" HorizontalAlignment="Left" Spacing="16">
+
+        <!-- ======== 启动 ======== -->
+        <StackPanel Spacing="16" IsVisible="{Binding SectionLaunch}">
+          <TextBlock Text="启动" Classes="title"/>
+
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Text="游戏" Classes="h2" Margin="0,0,0,6"/>
+
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="默认版本隔离" Classes="label"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <ComboBox ItemsSource="{Binding IsolationItems}" SelectedIndex="{Binding IsolationIndex}"
+                            HorizontalAlignment="Left" MinWidth="200"/>
+                  <TextBlock Text="共享时不同实例的 Mod 会互相污染" Classes="warn"
+                             IsVisible="{Binding IsSharedIsolation}"/>
+                </StackPanel>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="游戏窗口标题" Classes="label"/>
+                <TextBox Grid.Column="1" Text="{Binding GameWindowTitle}" Watermark="空 = 默认"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="版本自定义信息" Classes="label"/>
+                <TextBox Grid.Column="1" Text="{Binding CustomVersionInfo}" Watermark="附加在版本号后显示"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="游戏窗口宽 / 高" Classes="label"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <NumericUpDown Value="{Binding WindowWidth}" Minimum="320" Maximum="16384" Increment="40"
+                                 FormatString="0" Width="130"/>
+                  <TextBlock Text="×" VerticalAlignment="Center" Classes="sub"/>
+                  <NumericUpDown Value="{Binding WindowHeight}" Minimum="240" Maximum="16384" Increment="40"
+                                 FormatString="0" Width="130"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Text="运行" Classes="h2" Margin="0,0,0,6"/>
+
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="启动后启动器可见性" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding VisibilityItems}"
+                          SelectedIndex="{Binding VisibilityIndex}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="进程优先级（仅 Windows）" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding PriorityItems}"
+                          SelectedIndex="{Binding PriorityIndex}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="内存" Classes="label" VerticalAlignment="Top" Margin="0,6,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <StackPanel Orientation="Horizontal" Spacing="16">
+                    <RadioButton GroupName="Memory" Content="自动分配" IsChecked="{Binding MemoryAuto}"/>
+                    <RadioButton GroupName="Memory" Content="自定义" IsChecked="{Binding IsCustomMemory}"/>
+                  </StackPanel>
+                  <Slider Minimum="256" Maximum="16384" TickFrequency="256" IsSnapToTickEnabled="True"
+                          Value="{Binding MemoryMb}" IsEnabled="{Binding IsCustomMemory}"/>
+                  <TextBlock Text="{Binding MemoryInfoText}" Classes="faint"/>
+                </StackPanel>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="启动前释放缓存" Classes="label"/>
+                <CheckBox Grid.Column="1" Content="启动前尝试释放本程序的内存缓存"
+                          IsChecked="{Binding ReleaseRamBeforeLaunch}" HorizontalAlignment="Left"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Button Content="版本独立设置（当前选中的实例）…" Command="{Binding EditInstanceOverridesCommand}"
+                  Classes="outline" HorizontalAlignment="Left"/>
+        </StackPanel>
+
+        <!-- ======== 个性化 ======== -->
+        <StackPanel Spacing="16" IsVisible="{Binding SectionPersonalize}">
+          <TextBlock Text="个性化" Classes="title"/>
+
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Text="外观" Classes="h2" Margin="0,0,0,6"/>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="界面不透明度" Classes="label"/>
+                <Slider Grid.Column="1" Minimum="0.5" Maximum="1" TickFrequency="0.05"
+                        IsSnapToTickEnabled="True" Value="{Binding UiOpacity}"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="主题" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}"
+                          SelectedItem="{Binding Theme}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="背景图路径" Classes="label"/>
+                <TextBox Grid.Column="1" Text="{Binding BackgroundImagePath}"
+                         Watermark="本地图片绝对路径，留空不用（渲染待实现）"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="主页" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding HomePages}"
+                          SelectedIndex="{Binding HomePageIndex}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Text="头像与皮肤" Classes="h2"/>
+
+              <Grid ColumnDefinitions="190,*">
+                <TextBlock Text="自定义头像" Classes="label" VerticalAlignment="Top" Margin="0,14,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="14">
+                    <Panel Width="52" Height="56">
+                      <Path Classes="hex" IsVisible="{Binding Main.HasCustomAvatar}">
+                        <Path.Fill>
+                          <ImageBrush Source="{Binding Main.CustomAvatar}" Stretch="UniformToFill"/>
+                        </Path.Fill>
+                      </Path>
+                      <Panel IsVisible="{Binding !Main.HasCustomAvatar}">
+                        <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                        <PathIcon Data="{StaticResource IconPerson}" Width="22" Height="22" Foreground="White"/>
+                      </Panel>
+                    </Panel>
+                    <WrapPanel VerticalAlignment="Center">
+                      <Button Content="选择图片…" Command="{Binding ChooseAvatarCommand}" Classes="outline" Margin="0,0,8,0"/>
+                      <Button Content="恢复默认" Command="{Binding ResetAvatarCommand}" Classes="outline"
+                              IsVisible="{Binding Main.HasCustomAvatar}"/>
+                    </WrapPanel>
+                  </StackPanel>
+                  <TextBlock Text="显示在左侧导航栏最下面的账号图标上。支持 png、jpg、webp、bmp、gif，8 MB 以内；非正方形会居中裁切。"
+                             Classes="faint" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid ColumnDefinitions="190,*">
+                <TextBlock Text="皮肤" Classes="label" VerticalAlignment="Top" Margin="0,14,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="14">
+                    <Border Width="52" Height="52" CornerRadius="8" ClipToBounds="True"
+                            Background="{DynamicResource InputBrush}">
+                      <views:SkinHead Skin="{Binding Main.Play.SkinBitmap}"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="6">
+                      <TextBlock Text="{Binding Main.SelectedAccount.Username, FallbackValue=还没有账号}"
+                                 FontWeight="SemiBold"/>
+                      <Button Content="导入皮肤…" Command="{Binding ImportSkinCommand}" Classes="outline"
+                              HorizontalAlignment="Left"/>
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="给当前账号换皮肤：正版账号会上传到 Minecraft 账号；离线账号只保存在本机，用于启动器里显示。"
+                             Classes="faint" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Text="功能隐藏" Classes="h2"/>
+              <TextBlock Text="勾选后左侧导航对应入口隐藏；按 F12 可临时全部显示 5 秒（不写盘）。" Classes="sub"/>
+              <WrapPanel>
+                <CheckBox Content="主页 / 我的游戏" IsChecked="{Binding Main.HideLaunch}" Margin="0,0,20,0"/>
+                <CheckBox Content="启动" IsChecked="{Binding Main.HidePlay}" Margin="0,0,20,0"/>
+                <CheckBox Content="下载" IsChecked="{Binding Main.HideDownload}" Margin="0,0,20,0"/>
+                <CheckBox Content="联机" IsChecked="{Binding Main.HideMultiplayer}" Margin="0,0,20,0"/>
+                <CheckBox Content="设置" IsChecked="{Binding Main.HideSettings}" Margin="0,0,20,0"/>
+                <CheckBox Content="更多" IsChecked="{Binding Main.HideMore}"/>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ======== 其他 ======== -->
+        <StackPanel Spacing="16" IsVisible="{Binding SectionOther}">
+          <TextBlock Text="其他" Classes="title"/>
+
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Text="下载" Classes="h2" Margin="0,0,0,6"/>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="版本清单源" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding SourceItems}"
+                          SelectedIndex="{Binding ManifestSourceIndex}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="文件下载源" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding SourceItems}"
+                          SelectedIndex="{Binding FileSourceIndex}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+              <TextBlock Text="自动：官方与镜像同时请求，谁先成功用谁；镜像故障会自动跳过，不会拖慢下载。官方源慢但稳定时也不会一直等它。"
+                         Classes="faint" TextWrapping="Wrap" Margin="190,0,0,8"/>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="用 DoH 解析域名" Classes="label"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                  <ToggleSwitch IsChecked="{Binding DohEnabled}" OnContent="" OffContent=""
+                                VerticalAlignment="Center"/>
+                  <TextBlock Text="通过 HTTPS 查询下载域名，绕开被污染或很慢的系统 DNS。默认开启；关掉后回到系统解析。"
+                             Classes="faint" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="520"/>
+                </StackPanel>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="最大下载线程" Classes="label"/>
+                <NumericUpDown Grid.Column="1" Value="{Binding MaxThreads}" Minimum="1"
+                               Maximum="64" Increment="1" FormatString="0" Width="130" HorizontalAlignment="Left"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="速度限制（KB/s，0=不限）" Classes="label"/>
+                <NumericUpDown Grid.Column="1" Value="{Binding SpeedLimitKb}" Minimum="0"
+                               Maximum="1048576" Increment="128" FormatString="0" Width="130"
+                               HorizontalAlignment="Left"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="游戏目录" Classes="label" VerticalAlignment="Top" Margin="0,8,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="8">
+                  <ItemsControl ItemsSource="{Binding GameRoots}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Classes="card" Padding="12,10" Margin="0,0,0,8" CornerRadius="10">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <Border Classes="tag accent" IsVisible="{Binding IsActive}">
+                                  <TextBlock Text="使用中"/>
+                                </Border>
+                              </StackPanel>
+                              <TextBlock Text="{Binding Path}" Classes="faint" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Text="{Binding Detail}" Classes="mini"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                        VerticalAlignment="Center" Margin="10,0,0,0">
+                              <Button Content="切换" Classes="outline" Padding="12,5"
+                                      Command="{Binding $parent[ItemsControl].DataContext.SetActiveGameRootCommand}"
+                                      CommandParameter="{Binding}"
+                                      IsVisible="{Binding !IsActive}"/>
+                              <Button Content="打开" Classes="outline" Padding="12,5"
+                                      Command="{Binding $parent[ItemsControl].DataContext.OpenGameRootOfCommand}"
+                                      CommandParameter="{Binding}"/>
+                              <Button Content="移除" Classes="ghost" Padding="10,5"
+                                      Command="{Binding $parent[ItemsControl].DataContext.RemoveGameRootCommand}"
+                                      CommandParameter="{Binding}"
+                                      IsVisible="{Binding CanRemove}"/>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <WrapPanel>
+                    <Button Content="添加目录…" Command="{Binding ChooseGameRootCommand}" Classes="outline"
+                            Margin="0,0,8,0"/>
+                    <Button Content="恢复默认" Command="{Binding ResetGameRootCommand}" Classes="outline"
+                            IsVisible="{Binding GameRootCustom}"/>
+                  </WrapPanel>
+                  <TextBlock Text="可以同时记住多份游戏目录（比如本地一份、移动硬盘一份），切换只是换指针，不会复制或移动文件。选一份现成的 .minecraft 文件夹就能直接接管里面的版本，不用重新下载。"
+                             Classes="faint" TextWrapping="Wrap"/>
+                  <TextBlock Text="切换目录后需要重新打开启动器才生效。" Classes="faint" TextWrapping="Wrap"
+                             IsVisible="{Binding HasMultipleGameRoots}"/>
+                  <TextBlock Text="{Binding GameRootHint}" TextWrapping="Wrap"
+                             IsVisible="{Binding GameRootHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                  <TextBlock Text="{Binding StorageNotice}" Classes="warn" TextWrapping="Wrap"
+                             IsVisible="{Binding StorageNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="日志存放路径" Classes="label" VerticalAlignment="Top" Margin="0,8,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="6">
+                  <TextBox Text="{Binding LogsDirText}" IsReadOnly="True"/>
+                  <WrapPanel>
+                    <Button Content="更换…" Command="{Binding ChooseLogsDirCommand}" Classes="outline" Margin="0,0,8,0"/>
+                    <Button Content="打开" Command="{Binding OpenLogsFolderCommand}" Classes="outline" Margin="0,0,8,0"/>
+                    <Button Content="恢复默认" Command="{Binding ResetLogsDirCommand}" Classes="outline"
+                            IsVisible="{Binding LogsDirCustom}"/>
+                  </WrapPanel>
+                  <TextBlock Text="启动器自己的运行日志和崩溃记录，更换后立即生效；在左侧「日志」页可以直接查看。"
+                             Classes="faint" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding StorageNotice}" TextWrapping="Wrap" Margin="0,6,0,0"
+                         IsVisible="{Binding StorageNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Text="社区资源" Classes="h2" Margin="0,0,0,6"/>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="资源来源" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding CommunitySources}"
+                          SelectedItem="{Binding CommunitySource}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+              <TextBlock Text="Modrinth 官方接口超时或繁忙时，会自动切换到 MCIM 镜像（mod.mcimirror.top），搜索和版本列表通常更快。CurseForge 仍需你自己的 Key。"
+                         Classes="faint" TextWrapping="Wrap" Margin="190,0,0,8"/>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="CurseForge API Key" Classes="label" VerticalAlignment="Top" Margin="0,8,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBox Text="{Binding CurseForgeApiKey}" Watermark="启动器不内置 Key，请填你自己的"
+                           PasswordChar="•"/>
+                  <TextBlock Text="在 console.curseforge.com 免费申请；没有 Key 时 Modrinth 不受影响。"
+                             Classes="faint"/>
+                </StackPanel>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="下载文件名格式" Classes="label"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding ModFileNamingItems}"
+                          SelectedIndex="{Binding ModFileNamingIndex}" HorizontalAlignment="Left" MinWidth="200"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel>
+              <TextBlock Text="通用" Classes="h2" Margin="0,0,0,6"/>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="游戏更新提示" Classes="label"/>
+                <CheckBox Grid.Column="1" Content="有新版游戏时提示"
+                          IsChecked="{Binding GameUpdateNotice}" HorizontalAlignment="Left"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="强制中文" Classes="label"/>
+                <CheckBox Grid.Column="1" Content="以中文启动游戏（-Duser.language=zh）"
+                          IsChecked="{Binding ForceChinese}" HorizontalAlignment="Left"/>
+              </Grid>
+              <Grid Classes="row" ColumnDefinitions="190,*">
+                <TextBlock Text="遥测" Classes="label" VerticalAlignment="Top" Margin="0,6,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <CheckBox Content="启用遥测" IsChecked="{Binding TelemetryEnabled}" HorizontalAlignment="Left"/>
+                  <TextBlock Text="默认关闭，不收集任何数据。" Classes="faint"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <WrapPanel>
+            <Button Content="导出设置" Command="{Binding ExportSettingsCommand}" Classes="outline" Margin="0,0,10,10"/>
+            <Button Content="导入设置" Command="{Binding ImportSettingsCommand}" Classes="outline" Margin="0,0,10,10"/>
+            <Button Content="检查更新" Command="{Binding CheckUpdatesCommand}" Classes="outline" Margin="0,0,10,10"/>
+          </WrapPanel>
+        </StackPanel>
+
+        <!-- ======== 日志 ======== -->
+        <StackPanel Spacing="16" IsVisible="{Binding SectionLog}">
+          <TextBlock Text="日志" Classes="title"/>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="启动器日志" Classes="h2"/>
+              <TextBlock Classes="faint" TextWrapping="Wrap"
+                         Text="记录启动器做了什么、哪一步出错了（登录、下载、启动游戏等），不含密码和登录令牌。遇到问题时把它发给开发者最快。游戏自己的日志在对应游戏的详情页里看。"/>
+              <WrapPanel>
+                <Button Content="刷新" Command="{Binding RefreshLogCommand}" Classes="outline" Margin="0,0,10,6"/>
+                <Button Content="复制日志" Command="{Binding CopyLogCommand}" Classes="primary" Margin="0,0,10,6"/>
+                <Button Content="打开日志文件夹" Command="{Binding OpenLogsFolderCommand}" Classes="outline" Margin="0,0,10,6"/>
+                <Button Content="清理日志" Command="{Binding ClearLogsCommand}" Classes="outline" Margin="0,0,10,6"/>
+              </WrapPanel>
+              <TextBlock Text="{Binding LogNotice}" TextWrapping="Wrap"
+                         IsVisible="{Binding LogNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              <Border Classes="framed" Padding="12,10" MaxHeight="360">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                  <SelectableTextBlock Text="{Binding LogText}" FontFamily="Consolas, Menlo, monospace" FontSize="12"/>
+                </ScrollViewer>
+              </Border>
+              <TextBlock Classes="faint" TextWrapping="Wrap"
+                         Text="日志文件位置可以在「其他 → 日志存放路径」里更换。"/>
+              <TextBlock Text="{Binding LogFileText}" Classes="faint" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

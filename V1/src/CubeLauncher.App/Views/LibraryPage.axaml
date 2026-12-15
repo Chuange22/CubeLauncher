@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:CubeLauncher.App.Services"
+             x:Class="CubeLauncher.App.Views.LibraryPage">
+
+  <Grid RowDefinitions="Auto,*" Margin="34,28,34,24">
+
+    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,18">
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock Text="我的游戏" Classes="title" FontSize="26"/>
+        <TextBlock Classes="sub" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                   Text="{Binding Main.Instances.Count, StringFormat='共 {0} 个'}"/>
+      </StackPanel>
+      <Button Grid.Column="1" Content="安装原版 / 加载器" Command="{Binding InstallGameCommand}" Classes="outline"
+              Margin="0,0,10,0"/>
+      <Button Grid.Column="2" Content="浏览整合包" Command="{Binding BrowseModpacksCommand}" Classes="primary"
+              Padding="20,8"/>
+    </Grid>
+
+    <ScrollViewer Grid.Row="1">
+      <ItemsControl ItemsSource="{Binding Main.Instances}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type models:GameInstance}">
+            <Button Classes="cardbtn" Width="300" Margin="0,0,16,16"
+                    Command="{Binding $parent[ItemsControl].DataContext.OpenCommand}"
+                    CommandParameter="{Binding}">
+              <Border Classes="card" Padding="16">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Panel Width="54" Height="60">
+                      <Path Classes="hex" Fill="{Binding Name, Converter={StaticResource NameBrushConverter}}"/>
+                      <TextBlock Text="{Binding Name, Converter={StaticResource StringInitialConverter}}"
+                                 FontSize="22" FontWeight="Bold" Foreground="White"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Panel>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="5">
+                      <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <StackPanel Orientation="Horizontal">
+                        <Border Classes="tag accent"><TextBlock Text="{Binding GameVersion}"/></Border>
+                        <Border Classes="tag">
+                          <TextBlock Text="{Binding ., Converter={StaticResource InstanceLoaderConverter}}"/>
+                        </Border>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding ., Converter={StaticResource InstanceLastLaunchConverter}}"
+                               Classes="faint" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Classes="primary" Padding="16,6"
+                            Command="{Binding $parent[ItemsControl].DataContext.PlayCommand}"
+                            CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12"/>
+                        <TextBlock Text="启动"/>
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <!-- 空状态 -->
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12"
+                IsVisible="{Binding Main.Instances.Count, Converter={StaticResource CountToBoolConverter}, ConverterParameter=invert}">
+      <Image Source="avares://CubeLauncher/Assets/logo.png" Width="130" Height="130"/>
+      <TextBlock Text="这里还空着" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
+      <TextBlock Text="装好的游戏版本和整合包都会出现在这里。" Classes="sub" HorizontalAlignment="Center"/>
+    </StackPanel>
+  </Grid>
+</UserControl>

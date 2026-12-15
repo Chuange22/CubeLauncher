@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CubeLauncher.App.Views.DownloadPage">
+
+  <Grid RowDefinitions="Auto,*" Margin="34,26,34,18">
+
+    <!-- 标题 + 分类分段标签 -->
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
+      <TextBlock Text="下载" Classes="title" FontSize="26" VerticalAlignment="Center" Margin="0,0,28,0"/>
+      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="segbtn" Command="{Binding SelectSectionCommand}" CommandParameter="2"
+                  Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14"/>
+              <TextBlock Text="整合包" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectSectionCommand}" CommandParameter="1"
+                  Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconPuzzle}" Width="14" Height="14"/>
+              <TextBlock Text="Mod" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectSectionCommand}" CommandParameter="3"
+                  Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconImage}" Width="14" Height="14"/>
+              <TextBlock Text="资源包" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectSectionCommand}" CommandParameter="4"
+                  Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=4}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconSun}" Width="14" Height="14"/>
+              <TextBlock Text="光影包" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectSectionCommand}" CommandParameter="5"
+                  Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=5}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconData}" Width="14" Height="14"/>
+              <TextBlock Text="数据包" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectSectionCommand}" CommandParameter="0"
+                  Classes.selected="{Binding SectionIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource IconCube}" Width="14" Height="14"/>
+              <TextBlock Text="原版游戏" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- 右侧空位：当前后台任务（名称、进度、速度），点一下把进度窗口重新叫出来 -->
+      <Button Grid.Column="2" Classes="cardbtn" Margin="16,0,0,0" Padding="14,6" MaxWidth="380"
+              VerticalAlignment="Center" HorizontalContentAlignment="Stretch"
+              Command="{Binding Main.Busy.ShowCommand}"
+              IsVisible="{Binding Main.Busy.IsBusy}"
+              ToolTip.Tip="点击查看详细进度">
+        <StackPanel Spacing="4" MinWidth="230">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Main.Busy.Title}" FontWeight="SemiBold" FontSize="12.5"
+                       TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Column="1" Classes="faint" Margin="10,0,0,0"
+                       Text="{Binding Main.Busy.Percent, StringFormat={}{0}%}"/>
+          </Grid>
+          <ProgressBar Minimum="0" Maximum="100" Value="{Binding Main.Busy.Percent}" Height="5"/>
+          <TextBlock Text="{Binding Main.Busy.Detail}" Classes="faint" FontSize="11.5"
+                     TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <TransitioningContentControl Grid.Row="1" Content="{Binding CurrentSection}">
+      <TransitioningContentControl.PageTransition>
+        <CrossFade Duration="0:0:0.12"/>
+      </TransitioningContentControl.PageTransition>
+    </TransitioningContentControl>
+  </Grid>
+</UserControl>

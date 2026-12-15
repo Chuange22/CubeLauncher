@@ -1,0 +1,681 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Apple（macOS / iOS）原生风格主题。
+    原则：系统色板、SF 字体层级、半透明材质、细发丝边线、极克制的柔光阴影；
+    不用粗描边、不用渐变、不用高饱和强调色块。
+    图标路径取自 Material Design Icons（Apache-2.0），见 docs/开源许可.md。
+  -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBgBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="SidebarBrush" Color="#F5F5F7"/>
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E5EA"/>
+          <SolidColorBrush x:Key="RimBrush" Color="#D1D1D6"/>
+          <SolidColorBrush x:Key="OutlineBrush" Color="#D1D1D6"/>
+          <SolidColorBrush x:Key="TextBrush" Color="#1D1D1F"/>
+          <SolidColorBrush x:Key="SubTextBrush" Color="#6E6E73"/>
+          <SolidColorBrush x:Key="FaintTextBrush" Color="#8E8E93"/>
+          <SolidColorBrush x:Key="AccentBrush" Color="#0071E3"/>
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#0077ED"/>
+          <SolidColorBrush x:Key="AccentPressedBrush" Color="#0062C4"/>
+          <SolidColorBrush x:Key="AccentDisabledBrush" Color="#B8D6F4"/>
+          <SolidColorBrush x:Key="AccentSoftBrush" Color="#EAF3FE"/>
+          <SolidColorBrush x:Key="HoverBrush" Color="#EDEDF0"/>
+          <SolidColorBrush x:Key="RowHoverBrush" Color="#E4E4EA"/>
+          <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="TagBgBrush" Color="#F2F2F7"/>
+          <SolidColorBrush x:Key="TagFgBrush" Color="#6E6E73"/>
+          <SolidColorBrush x:Key="TagAccentBgBrush" Color="#EAF3FE"/>
+          <SolidColorBrush x:Key="TagAccentFgBrush" Color="#0071E3"/>
+          <SolidColorBrush x:Key="DangerBrush" Color="#FF3B30"/>
+          <SolidColorBrush x:Key="WarnBrush" Color="#C77700"/>
+          <SolidColorBrush x:Key="SuccessBrush" Color="#28A745"/>
+          <SolidColorBrush x:Key="OverlayBrush" Color="#7A000000"/>
+          <SolidColorBrush x:Key="StickerShadowBrush" Color="#14000000"/>
+          <SolidColorBrush x:Key="OnPrimaryBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="PrimaryBrush" Color="#0071E3"/>
+          <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#0077ED"/>
+          <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#0062C4"/>
+          <SolidColorBrush x:Key="PrimaryDisabledBrush" Color="#B8D6F4"/>
+
+          <!-- 外框 / 侧栏 -->
+          <SolidColorBrush x:Key="FrameBrush" Color="#F5F5F7"/>
+          <SolidColorBrush x:Key="FrameTextBrush" Color="#1D1D1F"/>
+          <SolidColorBrush x:Key="FrameSubBrush" Color="#6E6E73"/>
+          <SolidColorBrush x:Key="FrameHoverBrush" Color="#14000000"/>
+          <SolidColorBrush x:Key="RailSelectedBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="RailSelectedShadow" Color="#22000000"/>
+          <SolidColorBrush x:Key="MistBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="InkBrush" Color="#1D1D1F"/>
+          <SolidColorBrush x:Key="PillBrush" Color="#C7C7CC"/>
+          <SolidColorBrush x:Key="BlushBrush" Color="#FFD6D2"/>
+          <SolidColorBrush x:Key="BlushFgBrush" Color="#8A2B26"/>
+          <SolidColorBrush x:Key="TileIconBrush" Color="#6E6E73"/>
+
+          <!-- 毛玻璃材质：半透明叠加 + 一道顶部高光，模拟磨砂玻璃的反光 -->
+          <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#F2FFFFFF" Offset="0"/>
+            <GradientStop Color="#D4FFFFFF" Offset="0.52"/>
+            <GradientStop Color="#E8FFFFFF" Offset="1"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GlassHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#FFFFFFFF" Offset="0"/>
+            <GradientStop Color="#EAFFFFFF" Offset="0.52"/>
+            <GradientStop Color="#F7FFFFFF" Offset="1"/>
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="GlassEdgeBrush" Color="#A6FFFFFF"/>
+          <SolidColorBrush x:Key="GlassSheenBrush" Color="#66FFFFFF"/>
+          <SolidColorBrush x:Key="GlassCardBrush" Color="#8CFFFFFF"/>
+          <SolidColorBrush x:Key="GlassCardHoverBrush" Color="#B3FFFFFF"/>
+          <SolidColorBrush x:Key="GlassEdgeStrongBrush" Color="#D8D8DE"/>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppBgBrush" Color="#1C1C1E"/>
+          <SolidColorBrush x:Key="SidebarBrush" Color="#232325"/>
+          <SolidColorBrush x:Key="CardBrush" Color="#2C2C2E"/>
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#3A3A3C"/>
+          <SolidColorBrush x:Key="RimBrush" Color="#48484A"/>
+          <SolidColorBrush x:Key="OutlineBrush" Color="#48484A"/>
+          <SolidColorBrush x:Key="TextBrush" Color="#F5F5F7"/>
+          <SolidColorBrush x:Key="SubTextBrush" Color="#A1A1A6"/>
+          <SolidColorBrush x:Key="FaintTextBrush" Color="#8E8E93"/>
+          <SolidColorBrush x:Key="AccentBrush" Color="#0A84FF"/>
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#3395FF"/>
+          <SolidColorBrush x:Key="AccentPressedBrush" Color="#0060CC"/>
+          <SolidColorBrush x:Key="AccentDisabledBrush" Color="#2B4A6B"/>
+          <SolidColorBrush x:Key="AccentSoftBrush" Color="#1B3350"/>
+          <SolidColorBrush x:Key="HoverBrush" Color="#2F2F31"/>
+          <SolidColorBrush x:Key="RowHoverBrush" Color="#3D3D40"/>
+          <SolidColorBrush x:Key="InputBrush" Color="#1C1C1E"/>
+          <SolidColorBrush x:Key="TagBgBrush" Color="#3A3A3C"/>
+          <SolidColorBrush x:Key="TagFgBrush" Color="#A1A1A6"/>
+          <SolidColorBrush x:Key="TagAccentBgBrush" Color="#1B3350"/>
+          <SolidColorBrush x:Key="TagAccentFgBrush" Color="#6CB4FF"/>
+          <SolidColorBrush x:Key="DangerBrush" Color="#FF453A"/>
+          <SolidColorBrush x:Key="WarnBrush" Color="#FFB340"/>
+          <SolidColorBrush x:Key="SuccessBrush" Color="#32D74B"/>
+          <SolidColorBrush x:Key="OverlayBrush" Color="#B3000000"/>
+          <SolidColorBrush x:Key="StickerShadowBrush" Color="#66000000"/>
+          <SolidColorBrush x:Key="OnPrimaryBrush" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="PrimaryBrush" Color="#0A84FF"/>
+          <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#3395FF"/>
+          <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#0060CC"/>
+          <SolidColorBrush x:Key="PrimaryDisabledBrush" Color="#2B4A6B"/>
+
+          <!-- 外框 / 侧栏 -->
+          <SolidColorBrush x:Key="FrameBrush" Color="#232325"/>
+          <SolidColorBrush x:Key="FrameTextBrush" Color="#F5F5F7"/>
+          <SolidColorBrush x:Key="FrameSubBrush" Color="#98989D"/>
+          <SolidColorBrush x:Key="FrameHoverBrush" Color="#14FFFFFF"/>
+          <SolidColorBrush x:Key="RailSelectedBrush" Color="#3A3A3C"/>
+          <SolidColorBrush x:Key="RailSelectedShadow" Color="#40000000"/>
+          <SolidColorBrush x:Key="MistBrush" Color="#3A3A3C"/>
+          <SolidColorBrush x:Key="InkBrush" Color="#F5F5F7"/>
+          <SolidColorBrush x:Key="PillBrush" Color="#48484A"/>
+          <SolidColorBrush x:Key="BlushBrush" Color="#5A3A38"/>
+          <SolidColorBrush x:Key="BlushFgBrush" Color="#FFB4AB"/>
+          <SolidColorBrush x:Key="TileIconBrush" Color="#A1A1A6"/>
+
+          <!-- 毛玻璃材质：深色下用一层提亮的半透明白，边缘略亮一圈 -->
+          <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#26FFFFFF" Offset="0"/>
+            <GradientStop Color="#12FFFFFF" Offset="0.52"/>
+            <GradientStop Color="#1EFFFFFF" Offset="1"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="GlassHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#33FFFFFF" Offset="0"/>
+            <GradientStop Color="#1CFFFFFF" Offset="0.52"/>
+            <GradientStop Color="#29FFFFFF" Offset="1"/>
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="GlassEdgeBrush" Color="#3DFFFFFF"/>
+          <SolidColorBrush x:Key="GlassSheenBrush" Color="#1FFFFFFF"/>
+          <SolidColorBrush x:Key="GlassCardBrush" Color="#14FFFFFF"/>
+          <SolidColorBrush x:Key="GlassCardHoverBrush" Color="#22FFFFFF"/>
+          <SolidColorBrush x:Key="GlassEdgeStrongBrush" Color="#59FFFFFF"/>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- iOS App 图标形状（squircle），用于导航选中底、实例/账号头像 -->
+      <StreamGeometry x:Key="HexData">M50,0 C82,0 100,18 100,50 C100,82 82,100 50,100 C18,100 0,82 0,50 C0,18 18,0 50,0 Z</StreamGeometry>
+      <!-- 圆形，用于需要正圆的头像 -->
+      <StreamGeometry x:Key="CircleData">M50,0 C77.6,0 100,22.4 100,50 C100,77.6 77.6,100 50,100 C22.4,100 0,77.6 0,50 C0,22.4 22.4,0 50,0 Z</StreamGeometry>
+
+      <StreamGeometry x:Key="IconPeople">M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z</StreamGeometry>
+      <StreamGeometry x:Key="IconBolt">M7 2v11h3v9l7-12h-4l4-8z</StreamGeometry>
+      <StreamGeometry x:Key="IconHome">M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z</StreamGeometry>
+      <StreamGeometry x:Key="IconCompass">M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z</StreamGeometry>
+      <StreamGeometry x:Key="IconGrid">M4 11h5V5H4v6zm0 7h5v-6H4v6zm6 0h5v-6h-5v6zm6 0h5v-6h-5v6zm-6-7h5V5h-5v6zm6-6v6h5V5h-5z</StreamGeometry>
+      <StreamGeometry x:Key="IconLog">M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z</StreamGeometry>
+      <StreamGeometry x:Key="IconClose">M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z</StreamGeometry>
+      <StreamGeometry x:Key="IconCheck">M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z</StreamGeometry>
+      <StreamGeometry x:Key="IconPlay">M8 5v14l11-7z</StreamGeometry>
+      <StreamGeometry x:Key="IconDownload">M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z</StreamGeometry>
+      <StreamGeometry x:Key="IconSettings">M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z</StreamGeometry>
+      <StreamGeometry x:Key="IconMore">M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z</StreamGeometry>
+      <StreamGeometry x:Key="IconCube">M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.991.991 0 013 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88v9zM12 4.15L6.04 7.5 12 10.85l5.96-3.35L12 4.15zM5 15.91l6 3.38v-6.71L5 9.21v6.7zm14 0v-6.7l-6 3.37v6.71l6-3.38z</StreamGeometry>
+      <StreamGeometry x:Key="IconPuzzle">M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z</StreamGeometry>
+      <StreamGeometry x:Key="IconPackage">M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4l16-.02V7z</StreamGeometry>
+      <StreamGeometry x:Key="IconImage">M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z</StreamGeometry>
+      <StreamGeometry x:Key="IconSun">M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z</StreamGeometry>
+      <StreamGeometry x:Key="IconData">M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z</StreamGeometry>
+      <StreamGeometry x:Key="IconSearch">M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
+      <StreamGeometry x:Key="IconBack">M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z</StreamGeometry>
+      <StreamGeometry x:Key="IconPerson">M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z</StreamGeometry>
+      <StreamGeometry x:Key="IconFolder">M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z</StreamGeometry>
+      <StreamGeometry x:Key="IconAdd">M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z</StreamGeometry>
+      <StreamGeometry x:Key="IconDelete">M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z</StreamGeometry>
+      <StreamGeometry x:Key="IconEdit">M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z</StreamGeometry>
+      <StreamGeometry x:Key="IconLink">M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z</StreamGeometry>
+      <StreamGeometry x:Key="IconShirt">M8.5 3L2.5 6.2l2 4.6 3-1.3V21h9V9.5l3 1.3 2-4.6L15.5 3c-.4 1.6-1.8 2.6-3.5 2.6S8.9 4.6 8.5 3z</StreamGeometry>
+      <StreamGeometry x:Key="IconSwap">M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z</StreamGeometry>
+      <StreamGeometry x:Key="IconRefresh">M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z</StreamGeometry>
+      <StreamGeometry x:Key="IconHelp">M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z</StreamGeometry>
+      <StreamGeometry x:Key="IconInfo">M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z</StreamGeometry>
+      <StreamGeometry x:Key="IconLicense">M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z</StreamGeometry>
+      <StreamGeometry x:Key="IconGift">M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z</StreamGeometry>
+      <StreamGeometry x:Key="IconChevron">M9.29 6.71a.996.996 0 000 1.41L13.17 12l-3.88 3.88a.996.996 0 101.41 1.41l4.59-4.59a.996.996 0 000-1.41L10.7 6.7a.996.996 0 00-1.41 0z</StreamGeometry>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ===== 基础 ===== -->
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="SF Pro Text, SF Pro Display, Segoe UI Variable Text, Segoe UI, PingFang SC, Microsoft YaHei UI, Inter"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Background" Value="{DynamicResource FrameBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="22"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="LetterSpacing" Value="-0.4"/>
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.sub">
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.faint">
+    <Setter Property="FontSize" Value="11.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource FaintTextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.warn">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.mini">
+    <Setter Property="FontSize" Value="10.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource FaintTextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+
+  <!-- PathIcon 不会自动继承按钮的前景色，这里显式跟随所在按钮 -->
+  <Style Selector="Button PathIcon">
+    <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+  </Style>
+  <Style Selector="RadioButton PathIcon">
+    <Setter Property="Foreground" Value="{Binding $parent[RadioButton].Foreground}"/>
+  </Style>
+
+  <!-- ===== 卡片 / 容器 ===== -->
+  <!-- 标准卡片：一层半透明毛玻璃 + 一条发丝边线 -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource GlassCardBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="Padding" Value="16"/>
+    <!-- 顶部一道内高光 + 底部一道暗边，模拟玻璃边缘的折射 -->
+    <Setter Property="BoxShadow" Value="0 1 0 0 #1AFFFFFF, 0 -1 0 0 #1A000000, 0 4 14 0 #0E000000"/>
+    <!-- 悬浮时颜色渐变过去，不是“啪”一下变色 -->
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.2"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.2"/>
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2"/>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- 强调卡片：磨砂玻璃 + 柔光阴影 + 更松的圆角（设置页分组、主页大卡） -->
+  <Style Selector="Border.framed">
+    <Setter Property="Background" Value="{DynamicResource GlassBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="20"/>
+    <Setter Property="Padding" Value="22"/>
+    <Setter Property="BoxShadow" Value="0 1 0 0 #14FFFFFF, 0 -1 0 0 #14000000, 0 10 34 0 #1F000000, 0 2 6 0 #0A000000"/>
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.2"/>
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource SidebarBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,1,0"/>
+  </Style>
+  <!-- 对话框：macOS sheet 质感 -->
+  <Style Selector="Border.dialog">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="20"/>
+    <Setter Property="Padding" Value="24"/>
+    <Setter Property="BoxShadow" Value="0 10 40 0 #33000000, 0 2 8 0 #1A000000"/>
+  </Style>
+  <!-- 装饰短条：Apple 风格下压到几乎看不见 -->
+  <Style Selector="Border.pill">
+    <Setter Property="Width" Value="46"/>
+    <Setter Property="Height" Value="10"/>
+    <Setter Property="CornerRadius" Value="5"/>
+    <Setter Property="Background" Value="{DynamicResource PillBrush}"/>
+    <Setter Property="Opacity" Value="0.18"/>
+    <Setter Property="IsHitTestVisible" Value="False"/>
+    <Setter Property="RenderTransform" Value="rotate(-24deg)"/>
+  </Style>
+  <Style Selector="Border.tag">
+    <Setter Property="Background" Value="{DynamicResource TagBgBrush}"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="7,2"/>
+    <Setter Property="Margin" Value="0,0,4,0"/>
+  </Style>
+  <Style Selector="Border.tag > TextBlock">
+    <Setter Property="FontSize" Value="10.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource TagFgBrush}"/>
+  </Style>
+  <Style Selector="Border.tag.accent">
+    <Setter Property="Background" Value="{DynamicResource TagAccentBgBrush}"/>
+  </Style>
+  <Style Selector="Border.tag.accent > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TagAccentFgBrush}"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+  </Style>
+  <Style Selector="Border.tag.blush">
+    <Setter Property="Background" Value="{DynamicResource BlushBrush}"/>
+  </Style>
+  <Style Selector="Border.tag.blush > TextBlock">
+    <Setter Property="Foreground" Value="#8A2B26"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!-- App 图标形状头像底：不再用粗描边凑圆角，形状本身是平滑 squircle -->
+  <Style Selector="Path.hex">
+    <Setter Property="Data" Value="{StaticResource HexData}"/>
+    <Setter Property="Stretch" Value="Uniform"/>
+    <Setter Property="StrokeThickness" Value="0"/>
+  </Style>
+
+  <!-- ===== 按钮 ===== -->
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+    <Setter Property="BoxShadow" Value="0 0 0 1 #33FFFFFF, 0 0 16 3 #400A84FF, 0 6 16 0 #330A84FF"/>
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}"/>
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PrimaryDisabledBrush}"/>
+    <Setter Property="Foreground" Value="#CCFFFFFF"/>
+  </Style>
+
+  <!-- 次级按钮：macOS 的灰底按钮 -->
+  <Style Selector="Button.outline">
+    <Setter Property="Background" Value="{DynamicResource TagBgBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+  </Style>
+  <Style Selector="Button.outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="BoxShadow" Value="0 0 0 1 #26FFFFFF, 0 0 14 2 #14FFFFFF"/>
+  </Style>
+  <Style Selector="Button.outline:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardBorderBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+
+  <!-- 所有按钮的内容区都带上渐变过渡，悬停时颜色平滑走过去 -->
+  <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.16"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.16"/>
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- 轻量按钮：看得到是一个按钮，而不是一段蓝色链接文字 -->
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Padding" Value="12,6"/>
+    <Setter Property="CornerRadius" Value="9"/>
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+    <Setter Property="BoxShadow" Value="0 0 12 1 #12FFFFFF"/>
+  </Style>
+  <Style Selector="Button.ghost:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+  <Style Selector="Button.ghost:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardBorderBrush}"/>
+  </Style>
+  <Style Selector="Button.bare">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style Selector="Button.bare:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Button.bare:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <!-- 整块卡片可点 -->
+  <Style Selector="Button.cardbtn">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="14"/>
+  </Style>
+  <Style Selector="Button.cardbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Button.cardbtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Button.cardbtn:pointerover Border.card">
+    <Setter Property="Background" Value="{DynamicResource GlassCardHoverBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeStrongBrush}"/>
+    <!-- 悬停时边缘亮环 + 一圈模糊外发光，像光在玻璃边上折了一下 -->
+    <Setter Property="BoxShadow" Value="0 0 0 1 #40FFFFFF, 0 0 24 5 #21FFFFFF, 0 0 3 1 #59FFFFFF, 0 14 30 0 #2A000000"/>
+    <!-- 只做位移和阴影，不做缩放：卡片缩放会让圆角和边光跟着变形，看着很假 -->
+    <Setter Property="RenderTransform" Value="translateY(-2px)"/>
+  </Style>
+
+  <!-- 分段标签按钮：Classes.selected 驱动选中态 -->
+  <Style Selector="Button.segbtn">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Root" Background="Transparent" CornerRadius="9" Padding="14,6">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.segbtn /template/ Border#Root">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.16"/>
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.16"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.segbtn:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+  </Style>
+  <Style Selector="Button.segbtn.selected /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource GlassCardHoverBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassEdgeStrongBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BoxShadow" Value="0 1 0 0 #1AFFFFFF, 0 0 12 2 #14FFFFFF, 0 2 8 0 #1A000000"/>
+  </Style>
+  <Style Selector="Button.segbtn.selected">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!-- 图标按钮：圆形点击区，无文字，用于标题右侧的刷新/设置等 -->
+  <Style Selector="Button.iconbtn">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Width" Value="30"/>
+    <Setter Property="Height" Value="30"/>
+    <Setter Property="CornerRadius" Value="15"/>
+    <Setter Property="Foreground" Value="{DynamicResource FaintTextBrush}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Button.iconbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+    <Setter Property="BoxShadow" Value="0 0 0 1 #26FFFFFF, 0 0 12 2 #14FFFFFF"/>
+  </Style>
+  <Style Selector="Button.iconbtn:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+  <Style Selector="Button.iconbtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource CardBorderBrush}"/>
+  </Style>
+
+  <!-- 栏目底部的“查看更多”：居中胶囊 + 两侧发丝线，像 App Store 的分区收尾 -->
+  <Style Selector="Button.seemore">
+    <Setter Property="Background" Value="{DynamicResource TagBgBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="Padding" Value="20,8"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Button.seemore:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+    <Setter Property="BoxShadow" Value="0 0 0 1 #2EFFFFFF, 0 0 18 3 #1AFFFFFF, 0 6 16 0 #18000000"/>
+  </Style>
+  <Style Selector="Button.seemore:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+
+  <!-- 标题右侧的文字链接：小字号、跟着基线、带一个右箭头 -->
+  <Style Selector="Button.seemorelink">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="8,4"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Button.seemorelink:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+  <Style Selector="Button.seemorelink:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+  </Style>
+
+  <!-- 列表行 -->
+  <Style Selector="Button.row">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="10"/>
+  </Style>
+  <!-- 列表行的高亮要“跟手”：不做淡出，否则鼠标扫过一串行时会好几行同时灰着 -->
+  <Style Selector="Button.row:pointerover">
+    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+  </Style>
+  <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+  </Style>
+  <Style Selector="Button.row:pressed">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+
+  <!-- 内窗侧栏条目（设置页） -->
+  <Style Selector="Button.side">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Root" Background="Transparent" CornerRadius="9" Margin="10,1">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" Margin="12,8"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.side:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+  </Style>
+  <Style Selector="Button.side.selected /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+  </Style>
+  <Style Selector="Button.side.selected">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!--
+    左侧外框导航。
+    选中态从原来的硬边六边形改成 iOS App 图标的 squircle：
+    形状本身平滑，不再靠 5px 描边“糊”出圆角，所以不会出现颗粒感。
+  -->
+  <Style Selector="RadioButton.rail">
+    <Setter Property="Foreground" Value="{DynamicResource FrameSubBrush}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="4" Background="Transparent" Width="66">
+          <Panel Width="46" Height="46" HorizontalAlignment="Center">
+            <!-- 选中底用 squircle 路径填充，不描边，边缘不会有颗粒感 -->
+            <Path Name="Chip" Data="{StaticResource HexData}" Stretch="Fill" Fill="Transparent"/>
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Panel>
+          <TextBlock Name="Label" Text="{TemplateBinding Tag}" FontSize="10" HorizontalAlignment="Center"
+                     Foreground="{DynamicResource FrameSubBrush}"/>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.rail:pointerover /template/ Path#Chip">
+    <Setter Property="Fill" Value="{DynamicResource FrameHoverBrush}"/>
+  </Style>
+  <Style Selector="RadioButton.rail:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource FrameTextBrush}"/>
+  </Style>
+  <Style Selector="RadioButton.rail:checked /template/ Path#Chip">
+    <Setter Property="Fill" Value="{DynamicResource RailSelectedBrush}"/>
+  </Style>
+  <Style Selector="RadioButton.rail:checked">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+  </Style>
+  <Style Selector="RadioButton.rail:checked /template/ TextBlock#Label">
+    <Setter Property="Foreground" Value="{DynamicResource FrameTextBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!-- 分段标签（发现页顶部、实例页分类） -->
+  <Style Selector="RadioButton.seg">
+    <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Root" Background="Transparent" CornerRadius="9" Padding="14,6">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.seg:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+  </Style>
+  <Style Selector="RadioButton.seg:checked /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+    <Setter Property="BoxShadow" Value="0 1 4 0 #1A000000"/>
+  </Style>
+  <Style Selector="RadioButton.seg:checked">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!-- ===== 输入控件 ===== -->
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.16"/>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement, TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource InputBrush}"/>
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="MinHeight" Value="34"/>
+  </Style>
+  <Style Selector="NumericUpDown">
+    <Setter Property="CornerRadius" Value="9"/>
+    <Setter Property="MinHeight" Value="34"/>
+  </Style>
+  <Style Selector="ProgressBar">
+    <Setter Property="CornerRadius" Value="3"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="MinHeight" Value="6"/>
+  </Style>
+  <Style Selector="ProgressBar /template/ Border#PART_Indicator">
+    <Setter Property="CornerRadius" Value="3"/>
+  </Style>
+</Styles>

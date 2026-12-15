@@ -1,0 +1,103 @@
+﻿using CubeLauncher.App.Services;
+using CubeLauncher.Core;
+using CubeLauncher.Platform;
+
+namespace CubeLauncher.App;
+
+/// <summary>Composition root: one HttpClient, all application services.</summary>
+public sealed class AppServices
+{
+    public HttpClient Http { get; }
+    public LauncherPaths Paths { get; }
+    public SettingsService Settings { get; }
+    public InstanceService Instances { get; }
+    public SystemCredentialStore Credentials { get; }
+    public MicrosoftAuthProvider Auth { get; }
+    public AccountStore Accounts { get; }
+    public InstallService Installs { get; }
+    public LaunchService Launcher { get; }
+    public CommunityService Community { get; }
+    public ModpackInstallService Modpacks { get; }
+    public TemurinDownloadService Temurin { get; }
+    public TerracottaService Terracotta { get; }
+    public OptimizerService Optimizer { get; }
+    public JavaProvisioner Java { get; }
+    public SkinService Skins { get; }
+    public AvatarService Avatar { get; }
+
+    public AppServices()
+    {
+        // 不开自动解压的话服务器会发原始 JSON：Modrinth 一个热门整合包的文件列表 2.6 MB，开了只要 250 KB。
+        Http = new HttpClient(new HttpClientHandler
+        {
+            AllowAutoRedirect = true,
+            AutomaticDecompression = System.Net.DecompressionMethods.GZip
+                                     | System.Net.DecompressionMethods.Deflate
+                                     | System.Net.DecompressionMethods.Brotli,
+        })
+        {
+            Timeout = TimeSpan.FromSeconds(60),
+            DefaultRequestHeaders =
+            {
+                // Modrinth requires a descriptive User-Agent.
+                { "User-Agent", "CubeLauncher/0.1.0 (unofficial community launcher; contact: local user)" },
+            },
+        };
+        Paths = new LauncherPaths();
+        Paths.EnsureBaseLayout();
+        AppLog.Init(Paths.LogsDir);
+        CleanTemp(Paths.TempDir);
+        AppLog.Info($"启动器启动。系统：{System.Runtime.InteropServices.RuntimeInformation.OSDescription}；"
+                    + $"数据目录：{Paths.DataRoot}；游戏目录：{Paths.GameRoot}");
+        Settings = new SettingsService(Paths.SettingsFile);
+        Instances = new InstanceService(Paths);
+        Credentials = new SystemCredentialStore();
+        Auth = new MicrosoftAuthProvider(Http, Settings.Current.MicrosoftClientId);
+        Accounts = new AccountStore(Paths.AccountsFile, Credentials, Auth);
+        Skins = new SkinService(Paths, Http, Accounts);
+        Avatar = new AvatarService(Paths, Settings);
+        Installs = new InstallService(Paths, Instances, Http, policy => new MojangApi(Http, policy), () => FilePolicy());
+        Java = new JavaProvisioner(Paths, Http);
+        Launcher = new LaunchService(Paths, Settings, Instances, Java);
+        Community = new CommunityService(Http,
+            () => new CurseForgeClient(Http, Settings.Current.CurseForgeApiKey), Paths);
+        Modpacks = new ModpackInstallService(Installs, Instances, Paths, Http);
+        Temurin = new TemurinDownloadService(Http);
+        Terracotta = new TerracottaService(Paths, Http);
+        Optimizer = new OptimizerService(Paths, Settings, Instances, Launcher, Community);
+    }
+
+    /// <summary>
+    /// 临时目录里只放下载中的整合包、Forge 解压目录这类一次性文件，不会跨次使用。
+    /// 同一份数据目录只会有一个启动器在跑（见 Program.cs 的互斥量），所以启动时可以放心清空，
+    /// 否则中断的下载残片会一直占着硬盘。
+    /// </summary>
+    private static void CleanTemp(string dir)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return;
+            foreach (var f in Directory.GetFiles(dir))
+                try { File.Delete(f); } catch { /* 被占用的下次再清 */ }
+            foreach (var d in Directory.GetDirectories(dir))
+                try { Directory.Delete(d, recursive: true); } catch { /* 同上 */ }
+        }
+        catch { /* 清理失败不影响启动 */ }
+    }
+
+    public FetchSourcePolicy ManifestPolicy() => Settings.Current.VersionManifestSource switch
+    {
+        "官方" => FetchSourcePolicy.OfficialOnly,
+        "镜像" => FetchSourcePolicy.MirrorOnly,
+        "官方失败再镜像" => FetchSourcePolicy.OfficialThenMirror,
+        _ => FetchSourcePolicy.Auto,
+    };
+
+    public FetchSourcePolicy FilePolicy() => Settings.Current.FileDownloadSource switch
+    {
+        "官方" => FetchSourcePolicy.OfficialOnly,
+        "镜像" => FetchSourcePolicy.MirrorOnly,
+        "官方失败再镜像" => FetchSourcePolicy.OfficialThenMirror,
+        _ => FetchSourcePolicy.Auto,
+    };
+}

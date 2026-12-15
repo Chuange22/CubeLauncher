@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CubeLauncher.App.Views.MorePage">
+
+  <UserControl.Styles>
+    <Style Selector="Button.tile">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="CornerRadius" Value="14"/>
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.tile:pointerover Border.card">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="BoxShadow" Value="0 2 10 0 #10000000"/>
+    </Style>
+    <Style Selector="Border.iconchip">
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style Selector="Border.iconchip > PathIcon">
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel MaxWidth="980" Margin="32,28,32,36" Spacing="16" HorizontalAlignment="Center">
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="更多" Classes="title"/>
+        <TextBlock Text="帮助、许可与作者信息" Classes="sub"/>
+      </StackPanel>
+
+      <!-- 品牌卡：图标的放大版，石墨外框 + 浅色内窗的观感 -->
+      <Border Classes="framed" Padding="22,20">
+        <Panel>
+          <Grid ColumnDefinitions="Auto,*">
+            <Image Source="avares://CubeLauncher/Assets/logo.png" Width="76" Height="76" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center" Spacing="5">
+              <TextBlock Text="小菜园启动器" Classes="title"/>
+              <TextBlock Text="新手也能直接玩的 Minecraft 启动器" Classes="sub" TextWrapping="Wrap"/>
+              <WrapPanel Margin="0,2,0,0">
+                <Border Classes="tag accent"><TextBlock Text="一键装整合包"/></Border>
+                <Border Classes="tag accent"><TextBlock Text="一键联机"/></Border>
+                <Border Classes="tag accent"><TextBlock Text="一键优化"/></Border>
+                <Border Classes="tag"><TextBlock Text="非官方"/></Border>
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+        </Panel>
+      </Border>
+
+      <!-- 快捷入口：2×2 图标网格 -->
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+        <Button Grid.Row="0" Grid.Column="0" Classes="tile" Command="{Binding ShowHelpCommand}"
+                Margin="0,0,8,8">
+          <Border Classes="card" Padding="18,16">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconchip" Background="{DynamicResource AccentSoftBrush}">
+                <PathIcon Data="{StaticResource IconHelp}" Width="20" Height="20"
+                          Foreground="{DynamicResource AccentBrush}"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="帮助" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="使用步骤与常见问题" Classes="sub"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Button>
+
+        <Button Grid.Row="0" Grid.Column="1" Classes="tile" Command="{Binding ShowAboutCommand}"
+                Margin="8,0,0,8">
+          <Border Classes="card" Padding="18,16">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconchip" Background="{DynamicResource TagBgBrush}">
+                <PathIcon Data="{StaticResource IconInfo}" Width="20" Height="20"
+                          Foreground="{DynamicResource SubTextBrush}"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="关于" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="作者、版本与非官方声明" Classes="sub" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Button>
+
+        <Button Grid.Row="1" Grid.Column="0" Classes="tile" Command="{Binding ShowLicensesCommand}"
+                Margin="0,8,8,0">
+          <Border Classes="card" Padding="18,16">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconchip" Background="{DynamicResource BlushBrush}">
+                <PathIcon Data="{StaticResource IconLicense}" Width="20" Height="20"
+                          Foreground="{DynamicResource BlushFgBrush}"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="开源许可" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="Avalonia / .NET / 图标等组件" Classes="sub" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Button>
+
+        <Button Grid.Row="1" Grid.Column="1" Classes="tile" Command="{Binding OpenLogsFolderCommand}"
+                Margin="8,8,0,0">
+          <Border Classes="card" Padding="18,16">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Classes="iconchip" Background="{DynamicResource TagBgBrush}">
+                <PathIcon Data="{StaticResource IconFolder}" Width="20" Height="20"
+                          Foreground="{DynamicResource TileIconBrush}"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="打开日志目录" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="启动器运行日志与崩溃记录" Classes="sub" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Button>
+      </Grid>
+
+      <!-- 社区与支持 -->
+      <Grid ColumnDefinitions="*,*">
+        <Border Grid.Column="0" Classes="card" Padding="20,18" Margin="0,0,8,0">
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Classes="iconchip" Width="34" Height="34" CornerRadius="10"
+                      Background="{DynamicResource AccentSoftBrush}">
+                <PathIcon Data="{StaticResource IconPeople}" Width="18" Height="18"
+                          Foreground="{DynamicResource AccentBrush}"/>
+              </Border>
+              <TextBlock Text="加入粉丝群" Classes="h2" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="{Binding About.GroupIntro}" TextWrapping="Wrap" Classes="sub"/>
+            <Border CornerRadius="12" ClipToBounds="True" HorizontalAlignment="Center" Width="190">
+              <Image Source="avares://CubeLauncher/Assets/group-qq.jpg" Stretch="Uniform"/>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <TextBlock Text="群号" Classes="faint" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <SelectableTextBlock Grid.Column="1" Text="{Binding About.GroupNumber}" VerticalAlignment="Center"
+                                   FontWeight="SemiBold"/>
+              <Button Grid.Column="2" Content="复制" Command="{Binding About.CopyGroupCommand}" Classes="outline"
+                      Padding="12,4"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card" Padding="20,18" Margin="8,0,0,0">
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Classes="iconchip" Width="34" Height="34" CornerRadius="10"
+                      Background="{DynamicResource BlushBrush}">
+                <PathIcon Data="{StaticResource IconGift}" Width="18" Height="18"
+                          Foreground="{DynamicResource BlushFgBrush}"/>
+              </Border>
+              <TextBlock Text="赞助作者（自愿）" Classes="h2" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="{Binding About.ThanksText}" TextWrapping="Wrap" Classes="sub"/>
+            <Border CornerRadius="12" ClipToBounds="True" HorizontalAlignment="Center" Width="180">
+              <Image Source="avares://CubeLauncher/Assets/donate-wechat.jpg" Stretch="Uniform"/>
+            </Border>
+            <TextBlock Text="微信扫一扫 · 谢谢你 ❤" Classes="faint" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="0,4,0,0">
+        <TextBlock Text="{Binding About.Version}" Classes="faint" HorizontalAlignment="Center"/>
+        <TextBlock Text="非官方启动器，不隶属于 Mojang / Microsoft" Classes="faint"
+                   HorizontalAlignment="Center"/>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

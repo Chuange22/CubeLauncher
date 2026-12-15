@@ -1,0 +1,70 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:CubeLauncher.App.Views"
+             xmlns:vm="using:CubeLauncher.App.ViewModels"
+             x:Class="CubeLauncher.App.App"
+             RequestedThemeVariant="Default"
+             Name="小菜园启动器">
+
+  <Application.Resources>
+    <views:StringInitialConverter x:Key="StringInitialConverter"/>
+    <views:InstanceLoaderConverter x:Key="InstanceLoaderConverter"/>
+    <views:InstanceLastLaunchConverter x:Key="InstanceLastLaunchConverter"/>
+    <views:DownloadCountConverter x:Key="DownloadCountConverter"/>
+    <views:ShortDateConverter x:Key="ShortDateConverter"/>
+    <views:BoolNegationConverter x:Key="BoolNegationConverter"/>
+    <views:ErrorBrushConverter x:Key="ErrorBrushConverter"/>
+    <views:IndexEqualsConverter x:Key="IndexEqualsConverter"/>
+    <views:NameBrushConverter x:Key="NameBrushConverter"/>
+    <views:GameVersionRangeConverter x:Key="GameVersionRangeConverter"/>
+    <views:RelativeTimeConverter x:Key="RelativeTimeConverter"/>
+    <views:LoaderDisplayConverter x:Key="LoaderDisplayConverter"/>
+    <views:CountToBoolConverter x:Key="CountToBoolConverter"/>
+    <views:EnabledTextConverter x:Key="EnabledTextConverter"/>
+    <views:ManifestTypeConverter x:Key="ManifestTypeConverter"/>
+    <views:IsoDateConverter x:Key="IsoDateConverter"/>
+  </Application.Resources>
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+      <views:HomePage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PlayViewModel}">
+      <views:PlayPage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MultiplayerViewModel}">
+      <views:MultiplayerPage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+      <views:LibraryPage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:InstanceDetailViewModel}">
+      <views:InstanceDetailPage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DownloadViewModel}">
+      <views:DownloadPage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GameDownloadViewModel}">
+      <views:GameDownloadView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CommunityBrowserViewModel}">
+      <views:CommunityBrowserView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+      <views:SettingsPage/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MoreViewModel}">
+      <views:MorePage/>
+    </DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#5662A6" RegionColor="#EEF0F7"/>
+        <ColorPaletteResources x:Key="Dark" Accent="#A3AEE0" RegionColor="#1B1F2A"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://CubeLauncher/Styles/Theme.axaml"/>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,260 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:CubeLauncher.App.Services"
+             xmlns:core="using:CubeLauncher.Core"
+             xmlns:views="using:CubeLauncher.App.Views"
+             x:Class="CubeLauncher.App.Views.HomePage">
+
+  <ScrollViewer>
+    <StackPanel Margin="34,28,34,36" Spacing="26">
+
+      <!-- 问候 -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Greeting}" Classes="title" FontSize="26"/>
+        <TextBlock Text="{Binding GreetingSub}" Classes="sub" FontSize="13"/>
+      </StackPanel>
+
+      <!-- 继续游戏：磨砂玻璃大卡 -->
+      <Border Classes="framed" Padding="28,26">
+        <Panel>
+          <!-- 有实例 -->
+          <ContentControl Content="{Binding Main.SelectedInstance}" HorizontalContentAlignment="Stretch">
+            <ContentControl.ContentTemplate>
+              <DataTemplate DataType="{x:Type models:GameInstance}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Panel Width="92" Height="102" VerticalAlignment="Center">
+                    <Path Classes="hex" Fill="{Binding Name, Converter={StaticResource NameBrushConverter}}"/>
+                    <TextBlock Text="{Binding Name, Converter={StaticResource StringInitialConverter}}"
+                               FontSize="38" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Panel>
+                  <StackPanel Grid.Column="1" Margin="24,0,16,0" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="继续游戏" Classes="faint"/>
+                    <TextBlock Text="{Binding Name}" FontSize="28" FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal">
+                      <Border Classes="tag accent"><TextBlock Text="{Binding GameVersion}"/></Border>
+                      <Border Classes="tag">
+                        <TextBlock Text="{Binding ., Converter={StaticResource InstanceLoaderConverter}}"/>
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding ., Converter={StaticResource InstanceLastLaunchConverter}}"
+                               Classes="faint"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8" Width="190">
+                    <Button Command="{Binding $parent[UserControl].DataContext.Main.Launch.LaunchCommand}"
+                            Classes="primary" CornerRadius="14" Padding="0,15"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <PathIcon Data="{StaticResource IconPlay}" Width="17" Height="17"/>
+                        <TextBlock Text="启动游戏" FontSize="17" FontWeight="Bold"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Content="管理这个实例" Classes="ghost" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding $parent[UserControl].DataContext.OpenCurrentInstanceCommand}"/>
+                    <TextBlock Text="{Binding $parent[UserControl].DataContext.Main.Launch.StatusText}"
+                               Classes="faint" TextWrapping="Wrap" TextAlignment="Center"
+                               IsVisible="{Binding $parent[UserControl].DataContext.Main.Launch.StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
+
+          <!-- 没有实例：吉祥物 + 引导 -->
+          <StackPanel Orientation="Horizontal" Spacing="26" HorizontalAlignment="Center"
+                      IsVisible="{Binding Main.SelectedInstance, Converter={x:Static ObjectConverters.IsNull}}">
+            <Image Source="avares://CubeLauncher/Assets/logo.png" Width="120" Height="120"/>
+            <StackPanel VerticalAlignment="Center" Spacing="10">
+              <TextBlock Text="还没有游戏版本" Classes="title"/>
+              <TextBlock Text="想快速开始：点「一键安装最新版」。想玩 Mod 大包：选「下载整合包」。" Classes="sub"/>
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                <Button Content="一键安装最新版 Minecraft" Command="{Binding InstallLatestCommand}" Classes="primary"
+                        Padding="22,10"/>
+                <Button Content="下载整合包" Command="{Binding BrowseModpacksCommand}" Classes="outline"
+                        Padding="18,10"/>
+                <Button Content="更多版本" Command="{Binding InstallGameCommand}" Classes="outline"
+                        Padding="18,10"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <!-- 三个最常用的“一键”入口 -->
+      <Grid ColumnDefinitions="*,12,*,12,*">
+        <Button Grid.Column="0" Classes="cardbtn" Command="{Binding OpenMultiplayerCommand}" HorizontalAlignment="Stretch">
+          <Border Classes="card" Padding="16,14">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Panel Width="44" Height="48">
+                <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                <PathIcon Data="{StaticResource IconPeople}" Width="19" Height="19" Foreground="White"/>
+              </Panel>
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="一键联机" FontWeight="Bold" FontSize="15"/>
+                <TextBlock Text="和朋友一起玩，不用懂 IP" Classes="faint"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Button>
+        <Button Grid.Column="2" Classes="cardbtn" Command="{Binding OptimizeCommand}" HorizontalAlignment="Stretch">
+          <Border Classes="card" Padding="16,14">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Panel Width="44" Height="48">
+                <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                <PathIcon Data="{StaticResource IconBolt}" Width="19" Height="19" Foreground="White"/>
+              </Panel>
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="一键优化" FontWeight="Bold" FontSize="15"/>
+                <TextBlock Text="更流畅、更少卡顿" Classes="faint"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Button>
+        <Button Grid.Column="4" Classes="cardbtn" Command="{Binding BrowseModpacksCommand}" HorizontalAlignment="Stretch">
+          <Border Classes="card" Padding="16,14">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Panel Width="44" Height="48">
+                <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                <PathIcon Data="{StaticResource IconPackage}" Width="19" Height="19" Foreground="White"/>
+              </Panel>
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="下载整合包" FontWeight="Bold" FontSize="15"/>
+                <TextBlock Text="点一下就装好，直接玩" Classes="faint"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Button>
+      </Grid>
+
+      <!-- 最近游玩 -->
+      <StackPanel Spacing="12" IsVisible="{Binding Main.RecentInstances.Count, Converter={StaticResource CountToBoolConverter}}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="最近游玩" Classes="h2" FontSize="17" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Classes="seemorelink" Command="{Binding OpenLibraryCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <TextBlock Text="全部实例"/>
+              <PathIcon Data="{StaticResource IconChevron}" Width="12" Height="12" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Main.RecentInstances}" Margin="0,0,-12,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="3"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type models:GameInstance}">
+              <Button Classes="cardbtn" Margin="0,0,12,0"
+                      Command="{Binding $parent[ItemsControl].DataContext.SelectRecentCommand}"
+                      CommandParameter="{Binding}">
+                <Border Classes="card" Padding="14,12">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Panel Width="40" Height="44">
+                      <Path Classes="hex" Fill="{Binding Name, Converter={StaticResource NameBrushConverter}}"/>
+                      <TextBlock Text="{Binding Name, Converter={StaticResource StringInitialConverter}}"
+                                 FontSize="17" FontWeight="Bold" Foreground="White"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Panel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Classes="faint" Text="{Binding GameVersion}"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- 最新内容：整合包 / Mod / 光影，联网实时读取 -->
+      <StackPanel Spacing="14">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding FeedTitle}" Classes="h2" FontSize="17" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Classes="iconbtn" Command="{Binding LoadFeaturedCommand}"
+                  ToolTip.Tip="换一批">
+            <PathIcon Data="{StaticResource IconRefresh}" Width="15" Height="15"/>
+          </Button>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,-4,0,0">
+          <Button Classes="segbtn" Command="{Binding SelectFeedCommand}" CommandParameter="0"
+                  Classes.selected="{Binding FeedIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+            <TextBlock Text="新整合包" FontWeight="SemiBold"/>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectFeedCommand}" CommandParameter="1"
+                  Classes.selected="{Binding FeedIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+            <TextBlock Text="热门整合包" FontWeight="SemiBold"/>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectFeedCommand}" CommandParameter="2"
+                  Classes.selected="{Binding FeedIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+            <TextBlock Text="新 Mod" FontWeight="SemiBold"/>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectFeedCommand}" CommandParameter="3"
+                  Classes.selected="{Binding FeedIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}">
+            <TextBlock Text="新光影" FontWeight="SemiBold"/>
+          </Button>
+        </StackPanel>
+        <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding FeaturedLoading}"/>
+        <TextBlock Text="{Binding FeaturedStatus}" Classes="sub" TextWrapping="Wrap"
+                   IsVisible="{Binding FeaturedStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        <ItemsControl ItemsSource="{Binding Featured}" Margin="0,0,-12,-12">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="3"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type core:CommunityProject}">
+              <Button Classes="cardbtn" Margin="0,0,12,12"
+                      Command="{Binding $parent[ItemsControl].DataContext.OpenFeaturedCommand}"
+                      CommandParameter="{Binding}">
+                <Border Classes="card" Padding="14,12">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Panel Width="54" Height="54" VerticalAlignment="Top">
+                      <Border CornerRadius="12" Background="{Binding Title, Converter={StaticResource NameBrushConverter}}">
+                        <TextBlock Text="{Binding Title, Converter={StaticResource StringInitialConverter}}"
+                                   FontSize="22" FontWeight="Bold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <Border CornerRadius="12" ClipToBounds="True">
+                        <views:RemoteImage Url="{Binding IconUrl}" Stretch="UniformToFill"/>
+                      </Border>
+                    </Panel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="3">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Summary}" Classes="faint" MaxLines="2" TextWrapping="Wrap"
+                                 TextTrimming="CharacterEllipsis" Height="32"/>
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconDownload}" Width="11" Height="11"
+                                  Foreground="{DynamicResource FaintTextBrush}"/>
+                        <TextBlock Text="{Binding Downloads, Converter={StaticResource DownloadCountConverter}}"
+                                   Classes="faint"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- 分区收尾：居中胶囊 + 两侧发丝线，替代右上角那个“查看更多” -->
+        <Grid ColumnDefinitions="*,Auto,*" Margin="0,2,0,0">
+          <Border Height="1" Background="{DynamicResource CardBorderBrush}" VerticalAlignment="Center"
+                  Margin="0,0,14,0"/>
+          <Button Grid.Column="1" Classes="seemore" Command="{Binding MoreOfFeedCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="{Binding FeedMoreText}"/>
+              <PathIcon Data="{StaticResource IconChevron}" Width="12" Height="12" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Border Grid.Column="2" Height="1" Background="{DynamicResource CardBorderBrush}" VerticalAlignment="Center"
+                  Margin="14,0,0,0"/>
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

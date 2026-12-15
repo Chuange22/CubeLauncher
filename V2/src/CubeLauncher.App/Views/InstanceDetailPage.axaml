@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:CubeLauncher.App.Services"
+             xmlns:vm="using:CubeLauncher.App.ViewModels"
+             x:Class="CubeLauncher.App.Views.InstanceDetailPage">
+
+  <Grid RowDefinitions="Auto,Auto,*" Margin="34,24,34,22">
+
+    <Button Command="{Binding BackCommand}" Classes="ghost" HorizontalAlignment="Left" Margin="-10,0,0,10"
+            Padding="10,6">
+      <StackPanel Orientation="Horizontal" Spacing="7">
+        <PathIcon Data="{StaticResource IconBack}" Width="13" Height="13"/>
+        <TextBlock Text="我的游戏"/>
+      </StackPanel>
+    </Button>
+
+    <!-- 头部：随实例重新生成 -->
+    <ContentControl Grid.Row="1" Content="{Binding Instance}" HorizontalContentAlignment="Stretch" Margin="0,0,0,18">
+      <ContentControl.ContentTemplate>
+        <DataTemplate DataType="{x:Type models:GameInstance}">
+          <Border Classes="framed" Padding="22,18">
+            <Panel>
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Panel Width="68" Height="76" VerticalAlignment="Center">
+                  <Path Classes="hex" Fill="{Binding Name, Converter={StaticResource NameBrushConverter}}"/>
+                  <TextBlock Text="{Binding Name, Converter={StaticResource StringInitialConverter}}"
+                             FontSize="28" FontWeight="Bold" Foreground="White"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Panel>
+                <StackPanel Grid.Column="1" Margin="20,0,12,0" VerticalAlignment="Center" Spacing="6">
+                  <TextBlock Text="{Binding Name}" Classes="title" FontSize="24" TextTrimming="CharacterEllipsis"/>
+                  <StackPanel Orientation="Horizontal">
+                    <Border Classes="tag accent"><TextBlock Text="{Binding GameVersion}"/></Border>
+                    <Border Classes="tag">
+                      <TextBlock Text="{Binding ., Converter={StaticResource InstanceLoaderConverter}}"/>
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Text="{Binding ., Converter={StaticResource InstanceLastLaunchConverter}}"
+                             Classes="faint"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Button Classes="primary" Padding="22,10" CornerRadius="12"
+                          Command="{Binding $parent[UserControl].DataContext.PlayCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14"/>
+                      <TextBlock Text="启动游戏" FontSize="14"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="outline" Padding="14,9" ToolTip.Tip="一键优化：更流畅、更少卡顿"
+                          Command="{Binding $parent[UserControl].DataContext.OptimizeCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconBolt}" Width="13" Height="13"/>
+                      <TextBlock Text="一键优化"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="ghost" Padding="10" ToolTip.Tip="打开文件夹"
+                          Command="{Binding $parent[UserControl].DataContext.OpenFolderCommand}">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="16" Height="16"/>
+                  </Button>
+                  <Button Classes="ghost" Padding="10" ToolTip.Tip="版本独立设置"
+                          Command="{Binding $parent[UserControl].DataContext.EditOverridesCommand}">
+                    <PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16"/>
+                  </Button>
+                  <Button Classes="ghost" Padding="10" ToolTip.Tip="重命名"
+                          Command="{Binding $parent[UserControl].DataContext.RenameCommand}">
+                    <PathIcon Data="{StaticResource IconEdit}" Width="16" Height="16"/>
+                  </Button>
+                  <Button Classes="ghost danger" Padding="10" ToolTip.Tip="删除实例（会再次确认）"
+                          Command="{Binding $parent[UserControl].DataContext.DeleteCommand}">
+                    <PathIcon Data="{StaticResource IconDelete}" Width="16" Height="16"/>
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Panel>
+          </Border>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <Grid Grid.Row="2" RowDefinitions="Auto,*">
+
+      <!-- 标签 -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button Classes="segbtn" Command="{Binding SelectTabCommand}" CommandParameter="0"
+                  Classes.selected="{Binding IsContentTab}">
+            <TextBlock Text="内容" FontWeight="SemiBold"/>
+          </Button>
+          <Button Classes="segbtn" Command="{Binding SelectTabCommand}" CommandParameter="1"
+                  Classes.selected="{Binding IsLogTab}">
+            <TextBlock Text="日志" FontWeight="SemiBold"/>
+          </Button>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="sub" VerticalAlignment="Center"
+                   Margin="16,0" TextTrimming="CharacterEllipsis"/>
+        <Button Grid.Column="2" Classes="ghost" Command="{Binding RefreshCommand}" ToolTip.Tip="刷新">
+          <PathIcon Data="{StaticResource IconRefresh}" Width="15" Height="15"/>
+        </Button>
+      </Grid>
+
+      <!-- 内容 -->
+      <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding IsContentTab}">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Classes="segbtn" Command="{Binding SelectKindCommand}" CommandParameter="0"
+                    Classes.selected="{Binding KindIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=0}">
+              <TextBlock Text="Mod"/>
+            </Button>
+            <Button Classes="segbtn" Command="{Binding SelectKindCommand}" CommandParameter="1"
+                    Classes.selected="{Binding KindIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=1}">
+              <TextBlock Text="资源包"/>
+            </Button>
+            <Button Classes="segbtn" Command="{Binding SelectKindCommand}" CommandParameter="2"
+                    Classes.selected="{Binding KindIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=2}">
+              <TextBlock Text="光影包"/>
+            </Button>
+            <Button Classes="segbtn" Command="{Binding SelectKindCommand}" CommandParameter="3"
+                    Classes.selected="{Binding KindIndex, Converter={StaticResource IndexEqualsConverter}, ConverterParameter=3}">
+              <TextBlock Text="数据包"/>
+            </Button>
+          </StackPanel>
+          <Button Grid.Column="2" Command="{Binding AddMoreCommand}" Classes="outline">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconAdd}" Width="13" Height="13"/>
+              <TextBlock Text="添加更多"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="card" Padding="6">
+          <Panel>
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding Files}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:ContentFile}">
+                    <Border Padding="12,8" CornerRadius="10" Margin="0,0,0,2">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Button Classes="bare" Command="{Binding $parent[ItemsControl].DataContext.ToggleCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="点击启用/停用" Margin="0,0,14,0">
+                          <Border Classes="tag" Classes.accent="{Binding Enabled}" Padding="9,3" MinWidth="54">
+                            <TextBlock HorizontalAlignment="Center" Text="{Binding Enabled, Converter={StaticResource EnabledTextConverter}}"/>
+                          </Border>
+                        </Button>
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" Classes="faint"
+                                   VerticalAlignment="Center" Margin="12,0"/>
+                        <Button Grid.Column="3" Classes="ghost danger" Padding="8" ToolTip.Tip="删除这个文件"
+                                Command="{Binding $parent[ItemsControl].DataContext.DeleteFileCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconDelete}" Width="14" Height="14"/>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6"
+                        IsVisible="{Binding IsEmpty}">
+              <TextBlock Text="这里还没有内容" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              <TextBlock Text="{Binding DirHint}" Classes="faint" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Panel>
+        </Border>
+      </Grid>
+
+      <!-- 日志 -->
+      <Border Grid.Row="1" Classes="card" Padding="14" IsVisible="{Binding IsLogTab}">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+          <SelectableTextBlock Text="{Binding LogText}" FontFamily="Consolas, Menlo, monospace" FontSize="12"/>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CubeLauncher.App.Views.MorePage">
+
+  <UserControl.Styles>
+    <Style Selector="Button.entry">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.entry:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.entry:pointerover Border.card">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <Grid ColumnDefinitions="560,24,320" Margin="32,24" HorizontalAlignment="Left" VerticalAlignment="Top">
+
+    <!-- 右侧：作者自己的粉丝群 -->
+    <Border Grid.Column="2" Classes="card" Padding="20,18" VerticalAlignment="Top">
+      <StackPanel Spacing="10">
+        <TextBlock Text="加入粉丝群" Classes="title" FontSize="20"/>
+        <TextBlock Text="{Binding About.GroupIntro}" TextWrapping="Wrap"/>
+        <Border CornerRadius="12" ClipToBounds="True" HorizontalAlignment="Center" Width="230">
+          <Image Source="avares://CubeLauncher/Assets/group-qq.jpg" Stretch="Uniform"/>
+        </Border>
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Text="群号" Classes="faint" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <SelectableTextBlock Grid.Column="1" Text="{Binding About.GroupNumber}" VerticalAlignment="Center"
+                               FontWeight="SemiBold"/>
+          <Button Grid.Column="2" Content="复制" Command="{Binding About.CopyGroupCommand}" Classes="outline"
+                  Padding="12,4"/>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Spacing="12">
+      <Border Classes="framed" Padding="22,18" Margin="0,0,0,6">
+        <Panel>
+          <Border Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-12,-18"/>
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <Image Source="avares://CubeLauncher/Assets/logo.png" Width="84" Height="84"/>
+            <StackPanel VerticalAlignment="Center" Spacing="4">
+              <TextBlock Text="小菜园启动器" Classes="title"/>
+              <TextBlock Text="新手也能直接玩的 Minecraft 启动器" Classes="sub" TextWrapping="Wrap" MaxWidth="300"/>
+              <TextBlock Text="一键装整合包 · 一键联机 · 一键优化" Classes="sub" TextWrapping="Wrap" MaxWidth="300"/>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </Border>
+
+      <Button Classes="entry" Command="{Binding ShowHelpCommand}">
+        <Border Classes="card" Padding="18,14">
+          <StackPanel Spacing="2">
+            <TextBlock Text="帮助" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="使用步骤与常见问题" Classes="sub"/>
+          </StackPanel>
+        </Border>
+      </Button>
+
+      <Button Classes="entry" Command="{Binding ShowAboutCommand}">
+        <Border Classes="card" Padding="18,14">
+          <StackPanel Spacing="2">
+            <TextBlock Text="关于" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="小菜园启动器是非官方启动器，不隶属于 Mojang / Microsoft" Classes="sub"/>
+          </StackPanel>
+        </Border>
+      </Button>
+
+      <Button Classes="entry" Command="{Binding ShowLicensesCommand}">
+        <Border Classes="card" Padding="18,14">
+          <StackPanel Spacing="2">
+            <TextBlock Text="开源许可" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="Avalonia / .NET / Material Design Icons 等组件的许可说明" Classes="sub"/>
+          </StackPanel>
+        </Border>
+      </Button>
+
+      <Button Classes="entry" Command="{Binding OpenLogsFolderCommand}">
+        <Border Classes="card" Padding="18,14">
+          <StackPanel Spacing="2">
+            <TextBlock Text="打开日志目录" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="启动器运行日志（游戏自己的日志在 versions/&lt;实例&gt;/logs；存放位置在 设置 → 其他 里改）" Classes="sub"/>
+          </StackPanel>
+        </Border>
+      </Button>
+
+      <!-- 赞助作者：放在列表末尾，二维码直接可见 -->
+      <Border Classes="card" Padding="20,16">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="8" Margin="0,0,20,0">
+            <TextBlock Text="赞助作者（自愿）" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="{Binding About.ThanksText}" TextWrapping="Wrap"/>
+            <TextBlock Text="微信扫一扫　·　谢谢你 ❤" Classes="faint"/>
+          </StackPanel>
+          <Border Grid.Column="1" CornerRadius="12" ClipToBounds="True" Width="190" VerticalAlignment="Top">
+            <Image Source="avares://CubeLauncher/Assets/donate-wechat.jpg" Stretch="Uniform"/>
+          </Border>
+        </Grid>
+      </Border>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

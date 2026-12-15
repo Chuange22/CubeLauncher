@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CubeLauncher.App.Views.MultiplayerPage">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="34,28,34,18">
+
+    <StackPanel Spacing="4" Margin="0,0,0,20">
+      <TextBlock Text="一键联机" Classes="title" FontSize="26"/>
+      <TextBlock Text="不用懂 IP 和端口，和朋友一起玩只要三步：开房间 → 开放局域网 → 把邀请码发给朋友。" Classes="sub" FontSize="13"/>
+    </StackPanel>
+
+    <Grid Grid.Row="1">
+
+      <!-- ===== 选择：我来开房 / 我有邀请码 ===== -->
+      <ScrollViewer IsVisible="{Binding IsChoose}">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="*,16,*">
+            <Border Classes="framed" Padding="26">
+              <StackPanel Spacing="14">
+                <Panel Width="60" Height="66" HorizontalAlignment="Left">
+                  <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                  <PathIcon Data="{StaticResource IconPlay}" Width="22" Height="22" Foreground="White"/>
+                </Panel>
+                <TextBlock Text="我来开房间" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Text="你是房主，朋友来你的世界里玩。" Classes="sub"/>
+                <Button Content="创建房间" Command="{Binding CreateRoomCommand}" Classes="primary"
+                        Padding="0,13" FontSize="15" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" CornerRadius="12"/>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="framed" Padding="26">
+              <StackPanel Spacing="14">
+                <Panel Width="60" Height="66" HorizontalAlignment="Left">
+                  <Path Classes="hex" Fill="{DynamicResource PillBrush}"/>
+                  <PathIcon Data="{StaticResource IconPeople}" Width="24" Height="24" Foreground="White"/>
+                </Panel>
+                <TextBlock Text="我有邀请码" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Text="朋友发给你一串 U/XXXX-… 的码，贴进来就能加入。" Classes="sub"/>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding JoinCode}" Watermark="U/XXXX-XXXX-XXXX-XXXX">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding JoinRoomCommand}"/>
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <Button Grid.Column="1" Content="粘贴" Command="{Binding PasteCodeCommand}" Classes="outline"
+                          Margin="8,0,0,0"/>
+                </Grid>
+                <Button Content="加入房间" Command="{Binding JoinRoomCommand}" Classes="primary"
+                        Padding="0,13" FontSize="15" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" CornerRadius="12"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <TextBlock Text="{Binding Notice}" Classes="warn" TextWrapping="Wrap"
+                     IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+          <Border Classes="card" Padding="18,14">
+            <StackPanel Spacing="4">
+              <TextBlock Text="小提示" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding VersionTip}" Classes="sub" TextWrapping="Wrap"/>
+              <TextBlock Text="第一次使用会自动下载约 8 MB 的联机组件。离线账号和正版账号都可以联机。" Classes="sub"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="当前系统暂不支持一键联机。" Classes="warn" IsVisible="{Binding NotSupported}"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ===== 进行中 / 等待 / 成功 / 失败：同一张大卡 ===== -->
+      <Border Classes="framed" Padding="32,28" VerticalAlignment="Top" MaxWidth="760"
+              IsVisible="{Binding !IsChoose}">
+        <Panel>
+          <StackPanel Spacing="14">
+            <TextBlock Text="{Binding Headline}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap"/>
+            <ProgressBar IsIndeterminate="True" Height="5"
+                         IsVisible="{Binding IsWorking}"/>
+            <ProgressBar IsIndeterminate="True" Height="5"
+                         IsVisible="{Binding IsGuestWait}"/>
+            <TextBlock Text="{Binding Detail}" Classes="sub" FontSize="13.5" TextWrapping="Wrap" LineHeight="22"/>
+
+            <!-- 邀请码（房主） -->
+            <Border Padding="18,14" CornerRadius="14" Background="{DynamicResource AccentSoftBrush}"
+                    IsVisible="{Binding IsHostReady}">
+              <Grid ColumnDefinitions="*,Auto">
+                <SelectableTextBlock Text="{Binding Room}" FontSize="26" FontWeight="Bold"
+                                     FontFamily="Consolas, Menlo, monospace" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource AccentBrush}"/>
+                <Button Grid.Column="1" Content="复制邀请码" Command="{Binding CopyRoomCommand}" Classes="primary"
+                        Padding="18,9"/>
+              </Grid>
+            </Border>
+
+            <!-- 直连地址（加入方的备用方式） -->
+            <TextBlock Classes="faint" TextWrapping="Wrap" IsVisible="{Binding IsGuestReady}"
+                       Text="{Binding DirectUrl, StringFormat='找不到的话，也可以在「多人游戏 → 直接连接」里输入：{0}'}"/>
+
+            <!-- 房间成员 -->
+            <ItemsControl ItemsSource="{Binding Members}" IsVisible="{Binding Members.Count, Converter={StaticResource CountToBoolConverter}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="tag accent" HorizontalAlignment="Left" Margin="0,0,0,4" Padding="9,3">
+                    <TextBlock Text="{Binding}"/>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding Notice}" Classes="sub"
+                       IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <TextBlock Text="{Binding VersionTip}" Classes="faint" TextWrapping="Wrap"
+                       IsVisible="{Binding !IsFailed}"/>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+              <Button Command="{Binding PlayCommand}" Classes="primary" Padding="26,12" CornerRadius="12"
+                      IsVisible="{Binding IsHostWait}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14"/>
+                  <TextBlock Text="启动游戏" FontSize="15"/>
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding PlayCommand}" Classes="primary" Padding="26,12" CornerRadius="12"
+                      IsVisible="{Binding IsGuestReady}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14"/>
+                  <TextBlock Text="启动游戏" FontSize="15"/>
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding LeaveCommand}" Classes="outline" Padding="22,12" CornerRadius="12">
+                <TextBlock Text="离开 / 返回"/>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+      </Border>
+    </Grid>
+
+    <!-- 陶瓦的版权标注（其许可要求在界面明显处注明） -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" Margin="0,12,0,0">
+      <TextBlock Classes="faint" Text="联机服务由开源项目 Terracotta（陶瓦联机）提供 · © burningtnt 及贡献者 · AGPL-3.0"/>
+      <Button Content="项目主页" Command="{Binding OpenProjectCommand}" Classes="ghost" Padding="8,2"
+              FontSize="11.5" Foreground="{DynamicResource AccentBrush}"/>
+    </StackPanel>
+  </Grid>
+</UserControl>
