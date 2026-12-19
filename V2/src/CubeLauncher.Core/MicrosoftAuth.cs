@@ -34,11 +34,16 @@ public sealed class MicrosoftAuthProvider
 
     private readonly HttpClient _http;
     private readonly string _clientId;
+    private readonly TimeSpan _requestTimeout;
 
-    public MicrosoftAuthProvider(HttpClient http, string? clientId = null)
+    /// <summary>单个登录步骤最多等多久。之前用的是共享 HttpClient 的 60 秒，连不上时要干等很久。</summary>
+    public static readonly TimeSpan DefaultRequestTimeout = TimeSpan.FromSeconds(15);
+
+    public MicrosoftAuthProvider(HttpClient http, string? clientId = null, TimeSpan? requestTimeout = null)
     {
         _http = http;
         _clientId = string.IsNullOrWhiteSpace(clientId) ? DefaultClientId : clientId;
+        _requestTimeout = requestTimeout ?? DefaultRequestTimeout;
     }
 
     public Task<DeviceCodeResponse> BeginDeviceCodeAsync(CancellationToken ct) =>
@@ -87,14 +92,45 @@ public sealed class MicrosoftAuthProvider
         throw new TimeoutException("设备码登录超时。");
     }
 
-    public Task<TokenResponse> RefreshAsync(string refreshToken, CancellationToken ct) =>
-        PostFormAsync<TokenResponse>($"{Authority}/token", new Dictionary<string, string>
+    public async Task<TokenResponse> RefreshAsync(string refreshToken, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(_requestTimeout);
+        try
         {
-            ["client_id"] = _clientId,
-            ["grant_type"] = "refresh_token",
-            ["refresh_token"] = refreshToken,
-            ["scope"] = AuthScope,
-        }, ct);
+            using var response = await _http.PostAsync($"{Authority}/token",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["client_id"] = _clientId,
+                    ["grant_type"] = "refresh_token",
+                    ["refresh_token"] = refreshToken,
+                    ["scope"] = AuthScope,
+                }), timeout.Token);
+            var body = await response.Content.ReadAsStringAsync(timeout.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                TokenResponse? error = null;
+                try { error = JsonDefaults.Deserialize<TokenResponse>(body); } catch { /* 非 JSON 正文 */ }
+                throw new AuthFailedException(error?.Error switch
+                {
+                    "invalid_grant" => "登录凭据已失效，请重新登录微软账号。",
+                    _ => $"微软登录服务器拒绝了刷新请求（HTTP {(int)response.StatusCode}）。",
+                });
+            }
+            return JsonDefaults.Deserialize<TokenResponse>(body)
+                   ?? throw new AuthFailedException("微软登录服务器返回了无法识别的内容。");
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new AuthFailedException(
+                $"刷新登录超时了（等了 {_requestTimeout.TotalSeconds:0} 秒没有响应），请检查网络（或开了代理/加速器的话先关掉再试）。");
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new AuthFailedException(
+                $"连不上微软登录服务器，请检查网络（或开了代理/加速器的话先关掉再试）。（{ex.Message}）");
+        }
+    }
 
     /// <summary>Runs Xbox Live + XSTS + Minecraft Services login, validates ownership, returns the account.</summary>
     public async Task<MinecraftAccount> CompleteLoginAsync(string msaAccessToken, CancellationToken ct)
@@ -196,7 +232,14 @@ public sealed class MicrosoftAuthProvider
         request.Headers.Accept.ParseAdd("application/json");
 
         HttpResponseMessage response;
-        try { response = await _http.SendAsync(request, ct); }
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(_requestTimeout);
+        try { response = await _http.SendAsync(request, timeout.Token); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new AuthFailedException(
+                $"「{step}」超时了（等了 {_requestTimeout.TotalSeconds:0} 秒没有响应），请检查网络（或开了代理/加速器的话先关掉再试）。");
+        }
         catch (HttpRequestException ex)
         {
             throw new AuthFailedException($"「{step}」连不上服务器，请检查网络（或开了代理/加速器的话先关掉再试）。（{ex.Message}）");
@@ -295,6 +338,17 @@ public sealed class AccountStore
 
     public const string CredentialPrefix = "CubeLauncher/refresh/";
 
+    /// <summary>
+    /// 最近一次拿到的 Minecraft 会话令牌（access token + 到期时间）。
+    /// Minecraft 的 access token 本身有效约 24 小时，但它在 accounts.json 里是 [JsonIgnore]，
+    /// 之前每次重启都会因为「内存里没有 AccessToken」而强制走一遍完整的刷新链路
+    /// （微软 token → Xbox Live → XSTS → Minecraft → 所有权检查，5 个串行请求）。
+    /// 把会话存进系统凭据库，重启后未过期就直接复用，不用联网。
+    /// </summary>
+    public const string SessionCredentialPrefix = "CubeLauncher/session/";
+
+    private sealed record SessionDto(string AccessToken, DateTimeOffset ExpiresAt);
+
     public AccountStore(string accountsPath, ICredentialStore credentials, MicrosoftAuthProvider auth)
     {
         _accountsPath = accountsPath;
@@ -323,6 +377,7 @@ public sealed class AccountStore
             _cache.Add(account);
         }
         _credentials.Set(CredentialPrefix + account.Id, refreshToken);
+        SaveSession(account);
         await SaveAsync(ct);
     }
 
@@ -354,6 +409,7 @@ public sealed class AccountStore
         await EnsureLoadedAsync(ct);
         _cache!.RemoveAll(a => a.Id == accountId);
         _credentials.Delete(CredentialPrefix + accountId);
+        _credentials.Delete(SessionCredentialPrefix + accountId);
         await SaveAsync(ct);
     }
 
@@ -400,6 +456,7 @@ public sealed class AccountStore
 
         if (!string.IsNullOrEmpty(token.RefreshToken) && token.RefreshToken != refresh)
             _credentials.Set(CredentialPrefix + account.Id, token.RefreshToken);
+        SaveSession(fresh);
 
         var list = _cache!;
         var idx = list.FindIndex(a => a.Id == account.Id);
@@ -441,6 +498,45 @@ public sealed class AccountStore
         else
         {
             _cache = new List<MinecraftAccount>();
+        }
+
+        // AccessToken 不落 accounts.json，这里从系统凭据库把未过期的会话接回来。
+        foreach (var account in _cache)
+        {
+            if (account.IsOffline || !string.IsNullOrEmpty(account.AccessToken)) continue;
+            if (ReadSession(account.Id) is not { } session) continue;
+            account.AccessToken = session.AccessToken;
+            account.TokenExpiresAt = session.ExpiresAt;
+        }
+    }
+
+    private SessionDto? ReadSession(string accountId)
+    {
+        try
+        {
+            var raw = _credentials.Get(SessionCredentialPrefix + accountId);
+            if (string.IsNullOrEmpty(raw)) return null;
+            var dto = JsonDefaults.Deserialize<SessionDto>(raw);
+            if (dto is null || string.IsNullOrEmpty(dto.AccessToken)) return null;
+            return dto.ExpiresAt > DateTimeOffset.UtcNow.AddMinutes(5) ? dto : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private void SaveSession(MinecraftAccount account)
+    {
+        if (account.IsOffline || string.IsNullOrEmpty(account.AccessToken)) return;
+        try
+        {
+            _credentials.Set(SessionCredentialPrefix + account.Id,
+                JsonDefaults.Serialize(new SessionDto(account.AccessToken, account.TokenExpiresAt)));
+        }
+        catch
+        {
+            // 凭据库写不进去就下次再刷新，不阻断登录
         }
     }
 
