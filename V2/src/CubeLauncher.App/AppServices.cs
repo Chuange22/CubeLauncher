@@ -44,16 +44,20 @@ public sealed class AppServices
 
         // 不开自动解压的话服务器会发原始 JSON：Modrinth 一个热门整合包的文件列表 2.6 MB，开了只要 250 KB。
         // 连接这一步交给 DoH 解析，其余（TLS、HTTP/2、重定向、连接复用）保持默认行为。
-        Http = new HttpClient(new SocketsHttpHandler
+        // 系统代理和直连都建一份：代理节点可能把某些域名的 TLS 掐断，企业网络里又可能只有代理能出去，
+        // 两条通道由 TransportFallbackHandler 互为备份。
+        SocketsHttpHandler NewHandler(bool useProxy) => new()
         {
             AllowAutoRedirect = true,
+            UseProxy = useProxy,
             AutomaticDecompression = System.Net.DecompressionMethods.GZip
                                      | System.Net.DecompressionMethods.Deflate
                                      | System.Net.DecompressionMethods.Brotli,
             ConnectCallback = Doh.ConnectAsync,
             ConnectTimeout = TimeSpan.FromSeconds(15),
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-        })
+        };
+        HttpClient NewClient(HttpMessageHandler handler) => new(handler)
         {
             Timeout = TimeSpan.FromSeconds(60),
             DefaultRequestHeaders =
@@ -62,9 +66,16 @@ public sealed class AppServices
                 { "User-Agent", "CubeLauncher/0.1.0 (unofficial community launcher; contact: local user)" },
             },
         };
+
+        // 下载 / 页面内容：优先系统代理，网络层失败自动换直连。
+        Http = NewClient(new TransportFallbackHandler(NewHandler(useProxy: true), NewHandler(useProxy: false)));
+
+        // 微软登录：优先直连——Xbox / Minecraft 登录域名在国内本来就能直连，加速器代理反而常把它们中断；
+        // 直连不通再退回系统代理。
+        var authHttp = NewClient(new TransportFallbackHandler(NewHandler(useProxy: false), NewHandler(useProxy: true)));
         Instances = new InstanceService(Paths);
         Credentials = new SystemCredentialStore();
-        Auth = new MicrosoftAuthProvider(Http, Settings.Current.MicrosoftClientId);
+        Auth = new MicrosoftAuthProvider(authHttp, Settings.Current.MicrosoftClientId);
         Accounts = new AccountStore(Paths.AccountsFile, Credentials, Auth);
         Skins = new SkinService(Paths, Http, Accounts);
         Avatar = new AvatarService(Paths, Settings);
